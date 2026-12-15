@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glamnaari Command Center</title>
+<meta name="claude:search" content="An operations dashboard for a fashion jewellery store that tracks products, product SEO copy, Search Console keywords, Amazon India listings, backlinks, an Instagram calendar, product images, conversion and order analytics. People import CSV files, generate listing text, move tasks through review stages and export or back up their data. White, beige and soft gold design with a sidebar, charts and workflow diagrams; similar to an e-commerce back office or SaaS admin panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#161311);--panel:light-dark(#ffffff,#201c19);--beige:light-dark(#f1e8da,#2b2520);--line:light-dark(#e6dccb,#3a322b);--ink:light-dark(#2a221d,#f1ebe3);--mute:light-dark(#76695e,#b3a597);--gold:light-dark(#9c7a45,#d6b47c);--goldsoft:light-dark(#f4ead8,#3a3024);--ok:light-dark(#2f7a52,#7ccf9f);--warn:light-dark(#a8661b,#eab36b);--bad:light-dark(#b23b3b,#f08f8f);--info:light-dark(#3d5f8f,#9dbbe6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:28px}h3{font-size:21px}
+a{color:var(--gold)}button,input,select,textarea{font:inherit;color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+.brand b{font-family:"Cormorant Garamond",serif;font-size:26px;letter-spacing:.5px}
+.brand small{display:block;color:var(--mute);font-size:12px}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
+.nav a:hover{background:var(--beige)}.nav a.on{background:var(--goldsoft);color:var(--gold);font-weight:600}
+.nav .grp{font-size:12px;color:var(--mute);padding:14px 10px 4px}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.mode{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}.dot.live{background:var(--ok)}.dot.bad{background:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+main{padding:26px 28px 60px;max-width:1240px}
+.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;cursor:pointer;min-height:40px;font-size:14px}
+.btn:hover{border-color:var(--gold)}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--gold);color:light-dark(#fff,#1b1612);border-color:var(--gold);font-weight:600}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.head p{color:var(--mute);margin:6px 0 0;max-width:68ch}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin-bottom:10px}
+.kpi small{color:var(--mute);font-size:13px}.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-size:38px;line-height:1.1;margin-top:4px}.kpi span{font-size:13px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;background:linear-gradient(120deg,var(--goldsoft),var(--panel));border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:18px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.prog{height:8px;border-radius:9px;background:var(--beige);overflow:hidden}.prog i{display:block;height:100%;background:var(--gold);border-radius:9px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{font-size:12.5px;color:var(--mute);font-weight:600;background:var(--panel);position:sticky;top:0}
+tr:hover td{background:color-mix(in srgb,var(--beige) 45%,transparent)}
+.tbl{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:var(--beige);white-space:nowrap}
+.p-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.p-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.p-bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.p-info{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+input[type=text],input[type=number],input[type=date],input[type=url],input[type=password],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;font-size:16px;min-height:40px;width:100%}
+.tools input,.tools select{width:auto;min-width:160px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 12px}
+.note{font-size:13px;color:var(--mute)}.small{font-size:12.5px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.check li{list-style:none;padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}.check{padding:0;margin:0}
+.check input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin-top:2px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.step{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);font-size:12.5px}
+.step b{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.step.s-done{border-color:var(--ok)}.step.s-run{border-color:var(--gold);background:var(--goldsoft)}.step.s-fail{border-color:var(--bad)}.step.s-review{border-color:var(--warn)}
+.arrow{color:var(--gold);font-weight:700}
+.kanban{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--beige);border-radius:14px;padding:10px;min-height:120px}.col h4{margin:0 0 8px;font-size:13px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;font-size:14px;min-height:44px}
+.tabs button.on{border-color:var(--gold);color:var(--gold);font-weight:600}
+.out{white-space:pre-wrap;background:var(--beige);border-radius:12px;padding:12px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}.dlg{background:var(--panel);border-radius:18px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:22px;border:1px solid var(--line)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;z-index:60;max-width:420px}
+.toast.on{opacity:1}
+.chart{width:100%;height:220px;display:block}
+.bars .row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.bars .row i{display:block;height:12px;background:var(--gold);border-radius:6px}
+.menu-btn{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 30% 0 0;z-index:40;transform:translateX(-100%);transition:transform .2s;height:100vh}.side.open{transform:none}.menu-btn{display:inline-flex}.top,main{padding-inline:16px}}
+</style>
+<div class="app">
+<aside class="side" id="side">
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="#b08d57" stroke-width="1.5"/><path d="M17 6l4 7-4 15-4-15z" fill="#d6b47c" stroke="#9c7a45"/><path d="M13 13h8" stroke="#9c7a45"/></svg><div><b>Glamnaari</b><small>Command Center</small></div></div>
+ <nav class="nav" id="nav"></nav>
+</aside>
+<div>
+ <header class="top">
+  <div class="mode"><button class="btn sm menu-btn" id="menuBtn" aria-label="Open menu">Menu</button><span class="dot" id="modeDot"></span><span id="modeText">Loading</span></div>
+  <div class="bar">
+   <button class="btn sm" id="bExport">Export data</button>
+   <button class="btn sm" id="bImport">Import data</button>
+   <button class="btn sm" id="bBackup">Download backup</button>
+   <button class="btn sm" id="bRestore">Restore backup</button>
+   <button class="btn sm gold" id="bSync">Sync Google Sheets</button>
+  </div>
+ </header>
+ <main id="view"><p>Loading your command center…</p></main>
+</div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="fileIn" hidden>
+<script>
+const SCHEMA = {"products": {"sheet": "Products", "label": "Products", "fields": [["id", "SKU / Product ID"], ["name", "Product name"], ["category", "Category"], ["material", "Jewellery material"], ["stone", "Stone type"], ["colour", "Colour"], ["design", "Design"], ["weight", "Weight (g)"], ["dimensions", "Dimensions"], ["closure", "Closure type"], ["quantity", "Quantity in pack"], ["care", "Care instructions"], ["occasion", "Occasion"], ["audience", "Target audience"], ["price", "Price (Rs)"], ["mrp", "MRP / Compare-at (Rs)"], ["stock", "Stock"], ["invStatus", "Inventory status"], ["handle", "Shopify handle"], ["seoTitle", "SEO product title"], ["metaTitle", "Meta title"], ["metaDesc", "Meta description"], ["description", "Product description"], ["altText", "Image alt text"], ["keywords", "Target keywords"], ["imgOriginal", "Original image"], ["imgWhite", "White background image"], ["imgLifestyle", "Lifestyle image"], ["imgPackaging", "Packaging image"], ["imgMarketplace", "Marketplace image"], ["imgInstagram", "Instagram creative"], ["contentStatus", "Content status"], ["updated", "Last updated"]]}, "keywords": {"sheet": "SEO Keywords", "label": "SEO keywords", "fields": [["id", "Keyword ID"], ["keyword", "Keyword"], ["group", "Keyword group"], ["tracked", "Tracked"], ["clicks", "Clicks"], ["impressions", "Impressions"], ["ctr", "CTR %"], ["position", "Avg position"], ["prevPosition", "Previous position"], ["url", "Ranking page"], ["source", "Source"], ["period", "Period"], ["updated", "Last updated"]]}, "seoPages": {"sheet": "SEO Performance", "label": "SEO page performance", "fields": [["id", "Page ID"], ["url", "Page URL"], ["pageType", "Page type"], ["clicks", "Clicks"], ["impressions", "Impressions"], ["ctr", "CTR %"], ["position", "Avg position"], ["prevClicks", "Previous clicks"], ["issue", "Indexing / technical issue"], ["source", "Source"], ["period", "Period"], ["updated", "Last updated"]]}, "backlinks": {"sheet": "Backlinks", "label": "Backlinks", "fields": [["id", "Backlink ID"], ["domain", "Domain"], ["url", "Website URL"], ["category", "Website category"], ["relevance", "Relevance (1-5)"], ["contact", "Public contact"], ["linkType", "Backlink type"], ["requirements", "Submission requirements"], ["status", "Outreach status"], ["submittedUrl", "Submitted URL"], ["liveUrl", "Live backlink URL"], ["verifiedOn", "Verification date"], ["followUp", "Follow-up"], ["notes", "Notes"], ["added", "Date added"]]}, "amazon": {"sheet": "Amazon Listings", "label": "Amazon listings", "fields": [["id", "SKU"], ["productId", "Linked product"], ["productType", "Amazon product type"], ["itemName", "Item name (title)"], ["bullet1", "Bullet 1"], ["bullet2", "Bullet 2"], ["bullet3", "Bullet 3"], ["bullet4", "Bullet 4"], ["bullet5", "Bullet 5"], ["description", "Product description"], ["genericKeywords", "Backend search terms"], ["browseNode", "Browse node"], ["material", "Material"], ["metalType", "Metal type"], ["stoneType", "Stone type"], ["colour", "Colour"], ["occasion", "Occasion"], ["components", "Included components"], ["itemWeight", "Item weight (g)"], ["price", "Your price (Rs)"], ["mrp", "MRP (Rs)"], ["quantity", "Quantity"], ["idType", "Product ID type"], ["idValue", "Product ID (GTIN)"], ["hsn", "HSN code"], ["origin", "Country of origin"], ["status", "Listing status"], ["issues", "Validation issues"], ["updated", "Last updated"]]}, "social": {"sheet": "Instagram Calendar", "label": "Instagram calendar", "fields": [["id", "Post ID"], ["date", "Date"], ["format", "Format"], ["category", "Content category"], ["title", "Idea"], ["hook", "Reel hook"], ["caption", "Caption"], ["hashtags", "Hashtags"], ["cta", "Shopping CTA"], ["product", "Product"], ["status", "Status"], ["notes", "Creative brief / notes"]]}, "orders": {"sheet": "Orders", "label": "Orders", "fields": [["id", "Order number"], ["date", "Order date"], ["status", "Order status"], ["financial", "Payment status"], ["fulfillment", "Fulfillment status"], ["total", "Order total (Rs)"], ["items", "Items"], ["lines", "Products ordered"], ["category", "Main category"], ["customerKey", "Customer key (anonymous)"], ["returning", "Returning customer"], ["cancelled", "Cancelled"], ["refund", "Refund (Rs)"]]}, "funnel": {"sheet": "Revenue", "label": "Revenue and conversion", "fields": [["id", "Period"], ["periodType", "Period type"], ["visitors", "Visitors / sessions"], ["addToCart", "Added to cart"], ["checkout", "Reached checkout"], ["purchases", "Purchases"], ["revenue", "Revenue (Rs)"], ["source", "Source"], ["notes", "Notes"]]}, "campaigns": {"sheet": "Campaigns", "label": "Campaigns", "fields": [["id", "Campaign ID"], ["name", "Campaign"], ["type", "Type"], ["code", "Discount code"], ["offer", "Offer"], ["start", "Start"], ["end", "End"], ["channel", "Channel"], ["products", "Products"], ["status", "Status"], ["result", "Result"]]}, "links": {"sheet": "Links", "label": "Internal and broken links", "fields": [["id", "Link ID"], ["fromUrl", "From page"], ["toUrl", "To page / URL"], ["anchor", "Anchor text"], ["kind", "Kind"], ["httpStatus", "HTTP status"], ["status", "Status"], ["checked", "Last checked"]]}, "tasks": {"sheet": "Tasks", "label": "Tasks", "fields": [["id", "Task ID"], ["title", "Task"], ["module", "Module"], ["status", "Status"], ["priority", "Priority"], ["due", "Due date"], ["owner", "Owner"], ["notes", "Notes"], ["created", "Created"]]}, "logs": {"sheet": "Automation Logs", "label": "Automation logs", "fields": [["id", "Log ID"], ["time", "Time"], ["action", "Action"], ["detail", "Detail"], ["result", "Result"], ["by", "Run by"]]}, "reviews": {"sheet": "Reviews", "label": "Customer reviews", "fields": [["id", "Review ID"], ["product", "Product"], ["rating", "Rating (1-5)"], ["date", "Date"], ["source", "Source"], ["status", "Status"], ["text", "Review text (short)"]]}};
+const CODE_GS = 'Use the Code.gs file from your private setup.';
+const MANIFEST = "{\n  \"timeZone\": \"Asia/Kolkata\",\n  \"runtimeVersion\": \"V8\",\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"dependencies\": {\n    \"enabledAdvancedServices\": [\n      {\n        \"userSymbol\": \"AnalyticsData\",\n        \"version\": \"v1beta\",\n        \"serviceId\": \"analyticsdata\"\n      }\n    ]\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/spreadsheets\",\n    \"https://www.googleapis.com/auth/script.external_request\",\n    \"https://www.googleapis.com/auth/webmasters.readonly\",\n    \"https://www.googleapis.com/auth/analytics.readonly\",\n    \"https://www.googleapis.com/auth/drive\",\n    \"https://www.googleapis.com/auth/script.scriptapp\",\n    \"https://www.googleapis.com/auth/script.send_mail\",\n    \"https://www.googleapis.com/auth/script.container.ui\",\n    \"https://www.googleapis.com/auth/userinfo.email\"\n  ],\n  \"webapp\": {\n    \"executeAs\": \"USER_DEPLOYING\",\n    \"access\": \"MYSELF\"\n  }\n}";
+const SNAPSHOT_DATE = '';
+const SHOPIFY_SNAPSHOT = [];
+const GSC_SNAPSHOT = [];
+const TRACKED_KEYWORDS = [
+ ["party wear earrings online india","Party wear"],["fashion jewellery for women online","Brand / generic"],["artificial jewellery online shopping india","Brand / generic"],["best artificial jewellery online india","Brand / generic"],["anti tarnish jewellery","Anti-tarnish"],["american diamond earrings","American Diamond"],["kundan bridal jewellery set","Kundan"],["lightweight bracelets for women india","Bracelets"]
+];
+const AUDIT = [];
+const STARTER_TASKS = [];
+const STARTER_CAMPAIGNS = [];
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+/* ================= CORE ================= */
+const TABLES = Object.keys(SCHEMA);
+const NUMERIC = new Set(['price','mrp','stock','weight','clicks','impressions','ctr','position','prevPosition','prevClicks','relevance','itemWeight','quantity','total','items','refund','visitors','addToCart','checkout','purchases','revenue','rating']);
+const STATUSES = ['Not Started','In Progress','Needs Review','Approved','Completed','Failed'];
+const LS_KEY = 'glamnaari_cc_v1';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { if (v === '' || v == null) return null; const n = Number(String(v).replace(/[₹,%\s]|Rs\.?/gi, '')); return isFinite(n) ? n : null; };
+const fmt = (n, d = 0) => n == null || !isFinite(n) ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: d, minimumFractionDigits: 0});
+const rs = n => n == null ? '—' : '₹' + fmt(n);
+const pct = (a, b, d = 1) => (a == null || !b) ? null : (a / b * 100);
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const nowStr = () => { const d = new Date(); return today() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const uid = p => p + '-' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+const pick = (arr, seed, off = 0) => arr[(parseInt(hash(seed + off), 36) || 0) % arr.length];
+const words = s => String(s || '').trim().split(/\s+/).filter(Boolean);
+const clip = (s, max) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= max) return s; let c = s.slice(0, max + 1); c = c.slice(0, c.lastIndexOf(' ')); return c.replace(/[\s|,–-]+$/, ''); };
+
+const ENV = (() => {
+  if (typeof google !== 'undefined' && google.script && google.script.run) return 'sheets';
+  const h = location.hostname;
+  if (/claude|anthropic/i.test(h) || location.protocol === 'about:') return 'artifact';
+  return location.protocol === 'file:' ? 'file' : 'web';
+})();
+
+let DB = {}; let META = {};
+TABLES.forEach(t => DB[t] = []);
+
+function toast(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+function modal(html) { $('#dlg').innerHTML = html + '<div style="margin-top:16px;text-align:right"><button class="btn" data-close>Close</button></div>'; $('#modal').classList.add('on'); $('#dlg [data-close]').focus(); }
+function closeModal() { $('#modal').classList.remove('on'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+
+/* ================= LOCAL STORAGE (best effort) ================= */
+function saveLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({DB, META})); return true; } catch (e) { return false; }
+}
+function loadLocal() {
+  try { const raw = localStorage.getItem(LS_KEY); if (!raw) return false; const o = JSON.parse(raw); TABLES.forEach(t => DB[t] = Array.isArray(o.DB?.[t]) ? o.DB[t] : []); META = o.META || {}; return true; } catch (e) { return false; }
+}
+
+/* ================= CSV ================= */
+function parseCSV(text) {
+  text = String(text).replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(v => String(v).trim() !== ''));
+}
+const csvCell = v => { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const toCSV = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+function tableToCSV(t, rows = DB[t]) {
+  const f = SCHEMA[t].fields;
+  return toCSV([f.map(x => x[0]), ...rows.map(r => f.map(x => r[x[0]] ?? ''))]);
+}
+/* Map a CSV header to a field key: accepts key or label, any case */
+function headerMap(t, headers) {
+  const f = SCHEMA[t].fields; const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  return headers.map(h => { const n = norm(h); const m = f.find(x => norm(x[0]) === n || norm(x[1]) === n); return m ? m[0] : null; });
+}
+
+/* ================= VALIDATION + UPSERT ================= */
+function cleanRow(t, r) {
+  const out = {};
+  SCHEMA[t].fields.forEach(([k]) => { let v = r[k]; if (v == null) v = ''; v = typeof v === 'string' ? v.trim() : v; if (NUMERIC.has(k) && v !== '') { const n = num(v); v = n == null ? '' : n; } out[k] = v; });
+  return out;
+}
+function validateRow(t, r) {
+  const errs = [];
+  if (!r.id) errs.push('missing ID');
+  if (t === 'products' && !r.name) errs.push('missing product name');
+  if (t === 'backlinks' && !r.domain) errs.push('missing domain');
+  if (t === 'keywords' && !r.keyword) errs.push('missing keyword');
+  if (t === 'tasks' && !r.title) errs.push('missing task');
+  if (r.ctr !== '' && r.ctr != null && (r.ctr < 0 || r.ctr > 100)) errs.push('CTR outside 0-100');
+  if (r.rating !== '' && r.rating != null && (r.rating < 1 || r.rating > 5)) errs.push('rating outside 1-5');
+  if (t === 'tasks' && r.status && !STATUSES.includes(r.status)) errs.push('unknown status ' + r.status);
+  return errs;
+}
+/* mode: merge (update matching IDs), skip (keep existing), new (give duplicates a new ID) */
+function upsert(t, incoming, mode = 'merge') {
+  const idx = new Map(DB[t].map((r, i) => [String(r.id), i]));
+  const seen = new Set(); const res = {added: 0, updated: 0, skipped: 0, invalid: 0, dupInFile: 0, errors: []};
+  incoming.forEach((raw, n) => {
+    const r = cleanRow(t, raw);
+    if (!r.id && t === 'backlinks' && r.domain) r.id = 'BL-' + hash(r.domain.toLowerCase());
+    if (!r.id && t === 'keywords' && r.keyword) r.id = r.keyword.toLowerCase();
+    if (!r.id && (t === 'tasks' || t === 'social' || t === 'campaigns' || t === 'links' || t === 'reviews' || t === 'logs')) r.id = uid(t.slice(0, 3).toUpperCase());
+    const errs = validateRow(t, r);
+    if (errs.length) { res.invalid++; if (res.errors.length < 8) res.errors.push('Row ' + (n + 2) + ': ' + errs.join(', ')); return; }
+    const key = String(r.id);
+    if (seen.has(key)) { res.dupInFile++; return; }
+    seen.add(key);
+    if (idx.has(key)) {
+      if (mode === 'skip') { res.skipped++; return; }
+      if (mode === 'new') { r.id = key + '-' + Math.random().toString(36).slice(2, 5); DB[t].push(r); res.added++; return; }
+      const cur = DB[t][idx.get(key)];
+      Object.keys(r).forEach(k => { if (r[k] !== '' && r[k] != null) cur[k] = r[k]; });
+      res.updated++;
+    } else { DB[t].push(r); idx.set(key, DB[t].length - 1); res.added++; }
+  });
+  return res;
+}
+function removeRows(t, ids) { const s = new Set(ids.map(String)); DB[t] = DB[t].filter(r => !s.has(String(r.id))); }
+
+function log(action, detail, result = 'Completed') {
+  const r = {id: uid('LOG'), time: nowStr(), action, detail: String(detail).slice(0, 400), result, by: ENV === 'sheets' ? 'Live dashboard' : 'Browser'};
+  DB.logs.unshift(r); if (DB.logs.length > 400) DB.logs.length = 400;
+  if (ENV === 'sheets' || META.bridgeOn) Backend.write('logs', [r]).catch(() => {});
+}
+
+/* ================= BACKEND (Google Sheets) ================= */
+const Backend = {
+  mode() { if (ENV === 'sheets') return 'sheets'; if (META.webAppUrl && META.apiKey) return 'bridge'; return 'local'; },
+  call(action, payload = {}) {
+    const m = this.mode();
+    if (m === 'sheets') return new Promise((ok, no) => google.script.run.withSuccessHandler(r => r && r.ok ? ok(r) : no(new Error(r && r.error || 'Unknown error'))).withFailureHandler(e => no(e instanceof Error ? e : new Error(String(e)))).apiCall({action, payload, token: window.GN_TOKEN}));
+    if (m === 'bridge') {
+      return fetch(META.webAppUrl, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({key: META.apiKey, action, payload})})
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(r => { if (!r || !r.ok) throw new Error(r && r.error || 'The script did not answer correctly'); return r; });
+    }
+    return Promise.reject(new Error('NOT_CONFIGURED'));
+  },
+  write(t, rows) { if (this.mode() === 'local' || (this.mode() === 'bridge' && !META.bridgeOn)) return Promise.resolve({ok: true, local: true}); return this.call('upsert', {table: t, rows}); },
+  del(t, ids) { if (this.mode() === 'local' || (this.mode() === 'bridge' && !META.bridgeOn)) return Promise.resolve({ok: true, local: true}); return this.call('delete', {table: t, ids}); }
+};
+/* Persist one change everywhere it should go */
+function commit(t, rows, opts = {}) {
+  saveLocal();
+  const p = opts.deleteIds ? Backend.del(t, opts.deleteIds) : (rows && rows.length ? Backend.write(t, rows) : Promise.resolve({ok: true}));
+  return p.then(r => { if (!r.local) { META.lastSync = nowStr(); META.syncError = ''; saveLocal(); updateMode(); } return r; })
+    .catch(e => { META.syncError = e.message; saveLocal(); updateMode(); toast('Saved here, but Google Sheets did not accept it: ' + e.message, 6000); log('Sheets write', t + ': ' + e.message, 'Failed'); });
+}
+
+/* ================= FILES OUT ================= */
+let DL = null;
+if (window.claude && claude.use) claude.use('downloads').then(d => DL = d).catch(() => {});
+async function saveFile(name, content, mime = 'text/csv') {
+  if (DL) { try { await DL.save({filename: name, data: content}); toast('Saved ' + name); return; } catch (e) { if (e && /declin|cancel|abort/i.test(e.message || e.code || '')) { toast('Download cancelled'); return; } } }
+  if (ENV !== 'artifact') {
+    try { const blob = content instanceof Blob ? content : new Blob([content], {type: mime}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    catch (e) {}
+    if (ENV === 'sheets' && typeof content === 'string') {
+      modal(`<h3>Download started</h3><p class="note">If nothing downloaded, save the file to your Google Drive instead.</p><button class="btn gold" id="toDrive">Save ${esc(name)} to Google Drive</button>`);
+      $('#toDrive').onclick = () => Backend.call('saveToDrive', {name, content, mime}).then(r => { $('#dlg').insertAdjacentHTML('beforeend', `<p class="ok">Saved. <a href="${esc(r.url)}" target="_blank" rel="noopener">Open in Drive</a></p>`); log('Save to Drive', name); }).catch(e => toast('Drive save failed: ' + e.message));
+    } else toast('Downloading ' + name);
+    return;
+  }
+  if (typeof content !== 'string') { toast('This view cannot save binary files. Use the CSV option.'); return; }
+  modal(`<h3>Copy your file</h3><p class="note">This view doesn't allow downloads. Copy the text below, paste it into a blank Google Sheet (or a text file named <b>${esc(name)}</b>).</p><textarea id="copyArea" style="min-height:260px">${esc(content.replace(/^﻿/, ''))}</textarea><p><button class="btn gold" id="copyBtn">Copy to clipboard</button></p>`);
+  $('#copyBtn').onclick = () => navigator.clipboard.writeText($('#copyArea').value).then(() => toast('Copied')).catch(() => { $('#copyArea').select(); toast('Press Ctrl+C (Cmd+C) to copy'); });
+}
+function copyText(s) { return navigator.clipboard.writeText(s).then(() => toast('Copied')).catch(() => modal(`<h3>Copy</h3><textarea style="min-height:200px">${esc(s)}</textarea>`)); }
+function pickFile(accept, cb) { const f = $('#fileIn'); f.value = ''; f.accept = accept; f.onchange = () => { const file = f.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => cb(rd.result, file.name); rd.onerror = () => toast('Could not read that file'); rd.readAsText(file); }; f.click(); }
+
+/* ================= SEED (audit snapshot) ================= */
+function deriveCategory(type, tags, title) {
+  const t = (type || '').toLowerCase(), g = (tags || '').toLowerCase(), n = (title || '').toLowerCase();
+  if (g.includes('bracelet') || t.includes('bracelet')) return 'Bracelets';
+  if (t.includes('pendant') || g.includes('pendent')) return 'Pendant sets';
+  if (n.includes('mala')) return 'Mala sets';
+  if (n.includes('choker')) return 'Chokers';
+  if (t.includes('necklace') || g.includes('necklace')) return 'Necklace sets';
+  if (t.includes('ring')) return 'Rings';
+  if (n.includes('gift box')) return 'Gift boxes';
+  if (/jhumk/.test(n)) return 'Jhumkas';
+  if (n.includes('chandbali')) return 'Chandbalis';
+  if (g.includes('american diamond')) return 'American Diamond earrings';
+  if (n.includes('kundan')) return 'Kundan jewellery';
+  if (t === 'hoops' || t === 'huggie') return 'Hoops';
+  if (g.includes('party-wear')) return 'Party wear earrings';
+  if (t === 'studs' || g.includes('studs')) return 'Stud earrings';
+  if (t === 'danglers' || t === 'drops') return 'Danglers';
+  return 'Earrings';
+}
+function stockStatus(s) { if (s === '' || s == null) return ''; return s <= 0 ? 'Out of stock' : s <= 1 ? 'Low stock' : 'In stock'; }
+function seedFromSnapshot() {
+  if (!SHOPIFY_SNAPSHOT.length) { META.seeded = ''; log('Public version', 'Starts empty: import your own CSV files or restore a backup'); return; }
+  const prods = SHOPIFY_SNAPSHOT.map(([lid, sku, title, handle, type, tags, price, mrp, stock, seo, meta, alt, media]) => {
+    const g = tags.toLowerCase();
+    return {id: (sku && sku.length > 2) ? sku : 'SHP-' + lid, name: title.split('|')[0].trim(), category: deriveCategory(type, tags, title),
+      stone: g.includes('american diamond') ? 'American Diamond (CZ)' : /kundan/i.test(title) ? 'Kundan' : g.includes('pearl') ? 'Pearl' : '',
+      audience: 'Women', price, mrp: mrp || '', stock, invStatus: stockStatus(stock), handle, seoTitle: title, metaTitle: seo.trim(), metaDesc: meta.trim(), altText: alt.trim(),
+      keywords: g.includes('anti-tarnish') ? 'anti tarnish' : '', imgOriginal: media ? 'Yes (' + media + ' photos on Shopify)' : '', contentStatus: 'Not Started', updated: SNAPSHOT_DATE};
+  });
+  upsert('products', prods);
+  const tracked = new Map(TRACKED_KEYWORDS.map(([k, g]) => [k, g]));
+  upsert('keywords', GSC_SNAPSHOT.map(([q, c, i, ctr, p]) => ({id: q, keyword: q, group: tracked.get(q) || kwGroup(q), tracked: tracked.has(q) ? 'Yes' : 'No', clicks: c, impressions: i, ctr: +(ctr * 100).toFixed(2), position: p, source: 'Search Console (28 days)', period: 'to ' + SNAPSHOT_DATE, updated: SNAPSHOT_DATE})));
+  upsert('keywords', TRACKED_KEYWORDS.filter(([k]) => !GSC_SNAPSHOT.some(r => r[0] === k)).map(([k, g]) => ({id: k, keyword: k, group: g, tracked: 'Yes', source: 'No impressions in the last 28 days', period: 'to ' + SNAPSHOT_DATE, updated: SNAPSHOT_DATE})));
+  upsert('tasks', STARTER_TASKS.map(([title, module, status, priority]) => ({id: 'T-' + hash(title), title, module, status, priority, owner: '', created: SNAPSHOT_DATE, notes: 'Found in the 15 Dec 2026 audit'})));
+  upsert('campaigns', STARTER_CAMPAIGNS.map(a => ({id: 'C-' + hash(a[0]), name: a[0], type: a[1], code: a[2], offer: a[3], start: a[4], end: a[5], channel: a[6], products: a[7], status: a[8], result: a[9]})));
+  META.seeded = SNAPSHOT_DATE;
+  log('Load audit snapshot', prods.length + ' products, ' + DB.keywords.length + ' keywords, ' + DB.tasks.length + ' tasks');
+}
+function kwGroup(q) {
+  q = q.toLowerCase();
+  if (/glamnaari|glam naari/.test(q)) return 'Brand';
+  if (/tarnish/.test(q)) return 'Anti-tarnish';
+  if (/\bad\b|american diamond/.test(q)) return 'American Diamond';
+  if (/kundan|choker|victorian/.test(q)) return 'Kundan / sets';
+  if (/kashmiri|jhumk|chand ?bali|bali/.test(q)) return 'Jhumkas / Chandbalis';
+  if (/party|carnival|lehenga|lehnga|western|ethnic/.test(q)) return 'Party wear';
+  if (/bracelet|bangle/.test(q)) return 'Bracelets';
+  if (/necklace|mala|pendant/.test(q)) return 'Necklace / pendant';
+  if (/ring/.test(q)) return 'Rings';
+  if (/near me|prayagraj|allahabad/.test(q)) return 'Local';
+  if (/earring|earing/.test(q)) return 'Earrings';
+  return 'Other';
+}
+
+/* ================= SEO RULES + GENERATOR ================= */
+const BANNED = [/gold[\s-]*plated/i];
+const KW_BY_CAT = {
+  'American Diamond earrings': ['American Diamond Earrings', 'AD Earrings'], 'Party wear earrings': ['Party Wear Earrings', 'Party Earrings'],
+  'Stud earrings': ['Stud Earrings for Women', 'Studs'], 'Jhumkas': ['Jhumka Earrings', 'Jhumkas'], 'Chandbalis': ['Chandbali Earrings', 'Chandbalis'],
+  'Danglers': ['Dangler Earrings', 'Danglers'], 'Hoops': ['Hoop Earrings', 'Hoops'], 'Lightweight earrings': ['Lightweight Earrings', 'Light Earrings'],
+  'Anti-tarnish earrings': ['Anti-Tarnish Earrings', 'Anti-Tarnish'], 'Kundan jewellery': ['Kundan Jewellery', 'Kundan'], 'Earrings': ['Earrings for Women', 'Earrings'],
+  'Pendant sets': ['Pendant Set with Earrings', 'Pendant Set'], 'Necklace sets': ['Necklace Set', 'Necklace Set'], 'Chokers': ['Choker Necklace Set', 'Choker'],
+  'Mala sets': ['Mala Necklace Set', 'Mala Set'], 'Bracelets': ['Bracelet for Women', 'Bracelet'], 'Korean glass stone bracelets': ['Korean Glass Stone Bracelet', 'Korean Bracelet'],
+  'Ethnic bracelets': ['Ethnic Bracelet', 'Ethnic Bracelet'], 'Anti-tarnish bracelets': ['Anti-Tarnish Bracelet', 'Anti-Tarnish Bracelet'], 'Stackable bracelets': ['Stackable Bracelets', 'Stack Bracelets'],
+  'Gift boxes': ['Jewellery Gift Box', 'Gift Box'], 'Rings': ['Cocktail Ring for Women', 'Ring']
+};
+const CATEGORIES = Object.keys(KW_BY_CAT);
+const isEar = c => /earring|jhumk|chandbali|dangler|hoop|stud/i.test(c);
+const catGroup = c => isEar(c) ? 'ear' : /pendant/i.test(c) ? 'pendant' : /necklace|choker|mala/i.test(c) ? 'neck' : /bracelet/i.test(c) ? 'brace' : /gift/i.test(c) ? 'gift' : /kundan/i.test(c) ? 'neck' : 'other';
+const OPEN = {
+  ear: ['{name} brings easy sparkle to your everyday and festive looks.', 'Meet {name}, a pair made to frame your face with soft shine.', 'Light on the ears and big on charm, {name} is an easy pick for busy days and long celebrations.', 'Add instant polish to any outfit with {name}.'],
+  pendant: ['{name} pairs a graceful pendant with matching earrings for a complete look.', 'Simple to wear and lovely to look at, {name} is a coordinated set for every occasion.', 'Make your neckline the highlight with {name}.'],
+  neck: ['{name} is a statement set that turns a simple outfit into a festive one.', 'Rich detail and a regal finish make {name} a favourite for wedding season.', 'Wear {name} when you want your jewellery to do the talking.'],
+  brace: ['{name} adds a neat finishing touch to your wrist.', 'Stack it, layer it or wear it alone: {name} keeps your wrist looking polished.', 'A small detail that lifts the whole look, {name} is made for daily wear.'],
+  gift: ['{name} is a ready-to-gift box that makes any celebration special.', 'Thoughtfully packed and beautifully finished, {name} takes the stress out of gifting.'],
+  other: ['{name} adds a fresh accent to your jewellery collection.', 'Meet {name}, a versatile piece for many looks.']
+};
+const STYLE = {
+  ear: ['Pair them with a sleek bun or open waves to keep the focus on the design.', 'Wear them with sarees, lehengas or a simple kurta for festive days.', 'For western looks, team them with a solid-colour dress or a crisp shirt.', 'Keep the neckline minimal so the earrings stand out.', 'They work well from office hours to dinner plans.'],
+  pendant: ['Style the set with a V-neck or square-neck blouse to show the pendant.', 'Pair it with pastel suits for daytime functions and deeper shades for evening events.', 'Keep your wrists light so the set remains the focus.'],
+  neck: ['Choose a deep or boat neckline so the set sits beautifully.', 'Pair it with silk sarees, lehengas or Anarkali suits in contrasting shades.', 'Add a small bindi and keep other jewellery minimal for a graceful look.'],
+  brace: ['Wear it alone for a clean look or stack it with a watch for a modern touch.', 'It pairs well with both western and ethnic outfits.', 'Layer two or three bracelets in the same tone for a stacked style.'],
+  gift: ['Perfect for birthdays, anniversaries, Raksha Bandhan, Diwali and bridesmaid gifts.', 'Add a handwritten note to make the gift feel personal.'],
+  other: ['Wear it with festive outfits or keep it for special occasions.', 'Pair it with solid colours so the design gets noticed.', 'It looks great with both western dresses and ethnic suits.', 'Keep other jewellery light to let this piece shine.']
+};
+const CARE = {
+  base: ['Keep away from water, perfume, sprays and lotions.', 'Wear it after makeup and hairspray, and take it off before bathing or exercise.', 'Store it in a dry pouch or box, away from other jewellery.', 'Wipe gently with a soft, dry cloth after each use.'],
+  kundan: ['Avoid pressing or bending the stone settings.', 'Store flat in a padded box so stones stay in place.'],
+  anti: ['The anti-tarnish finish lasts longer when the piece is kept dry and stored airtight.']
+};
+const LOVE = ['It is lightweight, so you can wear it comfortably for hours.', 'The finish is designed for a rich look without the heavy price.', 'It makes a thoughtful gift for friends, sisters and bridesmaids.', 'Every piece is checked carefully before it is packed by the Glamnaari team.', 'The colours stay easy to pair with both festive and everyday wardrobes.', 'It arrives ready to wear, so you can style it the same day.', 'Small details in the design give it a finished, boutique feel.', 'It suits college days, office hours and evening plans alike.', 'You can dress it up for celebrations or keep it simple for daily wear.', 'Its versatile look means it will not sit unused in your jewellery box.'];
+
+function seoGenerate(p) {
+  const name = (p.name || '').trim(); const cat = p.category || 'Earrings'; const grp = catGroup(cat);
+  const [kwLong, kwShort] = KW_BY_CAT[cat] || ['Jewellery', 'Jewellery'];
+  const hasKw = name.toLowerCase().includes(kwShort.toLowerCase().split(' ')[0]);
+  const detail = [p.colour, p.stone && !/to be|n\/a/i.test(p.stone) ? p.stone.replace(/\s*\(.*\)/, '') : '', p.design].filter(Boolean)[0] || '';
+  let title = hasKw ? name : name + ' ' + kwLong;
+  if (detail && (title + ' | ' + detail + ' ' + kwShort).length <= 70 && !title.toLowerCase().includes(detail.toLowerCase())) title += ' | ' + titleCase(detail) + ' ' + kwShort;
+  title = clip(title, 70);
+  let metaTitle = (hasKw ? name : name + ' ' + kwShort) + ' | Glamnaari';
+  if (metaTitle.length > 65) metaTitle = hasKw ? name : name + ' ' + kwShort;
+  metaTitle = clip(metaTitle, 65);
+  const occ = (p.occasion || (grp === 'neck' ? 'weddings and festive functions' : grp === 'brace' ? 'daily wear and gifting' : 'parties, festivals and daily wear')).toLowerCase();
+  let md = `Shop ${name} ${hasKw ? '' : kwShort.toLowerCase() + ' '}${detail ? 'in ' + detail.toLowerCase() + ' ' : ''}from Glamnaari. Made for ${occ}.`.replace(/\s+/g, ' ');
+  if (md.length > 130) md = clip(`Shop ${name} ${hasKw ? '' : kwShort.toLowerCase()} from Glamnaari, made for ${occ}`, 129) + '.';
+  md = md.replace(/\.\.$/, '.');
+  const fill = s => s.replace(/\{name\}/g, name);
+  const seed = p.id || name;
+  const p1 = [fill(pick(OPEN[grp], seed)),
+    p.design ? `The ${p.design.toLowerCase()} design ${p.stone ? 'is set with ' + p.stone.toLowerCase().replace(/\s*\(.*\)/, '') + ' stones ' : ''}and finished with care for a rich, polished look.` : (p.stone ? `It features ${p.stone.toLowerCase().replace(/\s*\(.*\)/, '')} detailing that catches the light beautifully.` : 'The design is finished with care for a rich, polished look.'),
+    p.colour ? `The ${p.colour.toLowerCase()} shade is easy to match with both bright and neutral outfits.` : 'It is easy to match with both bright and neutral outfits.',
+    p.material ? `It is crafted in ${p.material.toLowerCase()}${/anti/i.test(p.material + p.keywords) ? ' with an anti-tarnish finish' : ''}.` : (/anti/i.test(p.keywords || '') ? 'It comes with an anti-tarnish finish for longer shine.' : ''),
+    `Wear it for ${occ}.`].filter(Boolean).join(' ');
+  const specs = [['Category', cat], ['Material', p.material], ['Stone', p.stone], ['Colour', p.colour], ['Design', p.design], ['Weight', p.weight ? p.weight + ' g' : ''], ['Dimensions', p.dimensions], ['Closure', p.closure], ['Quantity', p.quantity], ['Occasion', p.occasion], ['Ideal for', p.audience]].filter(x => x[1] !== '' && x[1] != null && !/to be confirmed/i.test(x[1]));
+  const st = STYLE[grp].slice(); const rot = parseInt(hash(seed), 36) % st.length; const styleTxt = st.slice(rot).concat(st.slice(0, rot)).slice(0, 3).join(' ');
+  const care = CARE.base.concat(/kundan/i.test(cat + p.stone) ? CARE.kundan : []).concat(/anti/i.test((p.material || '') + (p.keywords || '')) ? CARE.anti : []);
+  if (p.care) care.unshift(p.care);
+  const build = (extra) => [p1 + (extra ? ' ' + extra : ''), '', 'Product Specifications', ...specs.map(([k, v]) => `${k}: ${v}`), '', 'Styling Tips', styleTxt, '', 'Care Instructions', ...care].join('\n');
+  let desc = build(''); let i = 0; let extra = '';
+  const start = parseInt(hash(seed + 'l'), 36) % LOVE.length; const used = [];
+  while (words(desc).length < 200 && i < LOVE.length) { used.push(LOVE[(start + i) % LOVE.length]); extra = used.join(' '); desc = build(extra); i++; }
+  while (words(desc).length > 300 && care.length > 3) { care.pop(); desc = build(extra); }
+  desc = desc.replace(/gold[\s-]*plated/gi, 'gold-tone');
+  const alt = clip(`${name} ${hasKw ? '' : kwShort.toLowerCase()} ${detail ? 'in ' + detail.toLowerCase() : ''} by Glamnaari`.replace(/\s+/g, ' '), 125);
+  const links = internalLinks(cat, p);
+  return {seoTitle: title, metaTitle, metaDesc: md, description: desc, altText: alt, links};
+}
+const titleCase = s => String(s).replace(/\b\w/g, c => c.toUpperCase());
+function internalLinks(cat, p) {
+  const out = [];
+  out.push(titleCase(cat) + ' collection');
+  if (/anti/i.test((p.keywords || '') + (p.material || ''))) out.push('Anti-tarnish jewellery collection', 'Blog: Anti-Tarnish Artificial Jewellery That Lasts 10-15 Years');
+  if (/american diamond|\bad\b/i.test(cat + (p.stone || ''))) out.push('American Diamond collection', 'Blog: How to Clean American Diamond Jewellery at Home');
+  if (isEar(cat)) out.push('Blog: Best Earrings for Lehenga, Saree and Anarkali', 'Blog: Best Earrings Under Rs 1,000');
+  if (/kundan|necklace|choker|mala|pendant/i.test(cat)) out.push('Blog: Festive Jewellery Trends', 'Matching earrings in the same colour');
+  if (/bracelet/i.test(cat)) out.push('Stackable bracelets', 'Blog: How to Build a Jewellery Wardrobe');
+  return [...new Set(out)].slice(0, 5);
+}
+function seoCheck(p) {
+  const issues = [];
+  const t = p.seoTitle || p.name || '';
+  if (!t) issues.push(['bad', 'No product title']); else if (t.length > 70) issues.push(['warn', 'Title ' + t.length + ' characters (keep within 70)']);
+  if (!p.metaTitle) issues.push(['bad', 'No meta title']); else if (p.metaTitle.length > 65) issues.push(['warn', 'Meta title ' + p.metaTitle.length + ' chars (max 65)']);
+  if (!p.metaDesc) issues.push(['bad', 'No meta description']); else if (p.metaDesc.length > 130) issues.push(['warn', 'Meta description ' + p.metaDesc.length + ' chars (max 130)']);
+  if (/premium earrings for women online for every occasion/i.test(p.metaDesc || '')) issues.push(['warn', 'Generic template meta description']);
+  const all = [p.seoTitle, p.metaTitle, p.metaDesc, p.description].join(' ');
+  if (BANNED.some(re => re.test(all))) issues.push(['bad', 'Uses "gold plated"']);
+  if (/\*\*|<b>|<strong>/i.test(p.description || '')) issues.push(['warn', 'Bold formatting in description']);
+  if (p.description) { const w = words(p.description).length; if (w < 200 || w > 300) issues.push(['warn', 'Description ' + w + ' words (aim 200-300)']); const rep = repeated(p.description, p.name); if (rep.length) issues.push(['warn', 'Repeats: ' + rep.join(', ')]); }
+  else issues.push(['info', 'Description not loaded yet']);
+  if (!p.altText) issues.push(['bad', 'No image alt text']);
+  const m = /\((\d+) photos/.exec(p.imgOriginal || ''); if (m && +m[1] < 3) issues.push(['warn', 'Only ' + m[1] + ' photo(s); aim for 3+']);
+  if (/^SHP-/.test(p.id)) issues.push(['info', 'No SKU in Shopify']);
+  if (p.price && p.mrp && +p.mrp < +p.price) issues.push(['bad', 'MRP lower than price']);
+  return issues;
+}
+const STOP = new Set('the a an and or for with to of in on is it its your you this that are be as at by from can will so all into our more each after before use any other'.split(' '));
+function repeated(text, name) { const nm = new Set(words(String(name).toLowerCase())); const c = {}; words(String(text).toLowerCase().replace(/[^a-z\s-]/g, ' ')).forEach(w => { if (w.length > 3 && !STOP.has(w) && !nm.has(w)) c[w] = (c[w] || 0) + 1; }); return Object.entries(c).filter(([, n]) => n > 4).map(([w]) => w); }
+function claudePrompt(p) {
+  return `Write SEO content for this Glamnaari product.\n\nRules: keep the product name "${p.name}" exactly. Product title within 70 characters. Meta title within 65 characters. Meta description within 130 characters. Description 200-300 words in simple, attractive English with sections: Description (paragraph), Product Specifications (bullets), Styling Tips (paragraph), Care Instructions (bullets). No bold, no repeated words, never use the phrase "gold plated". Don't copy any other product's specifications. Also give image alt text and 3 internal link ideas.\n\nProduct facts:\n` + SCHEMA.products.fields.filter(([k]) => ['category','material','stone','colour','design','weight','dimensions','closure','quantity','care','occasion','audience','price','keywords'].includes(k) && p[k] !== '' && p[k] != null).map(([k, l]) => `- ${l}: ${p[k]}`).join('\n');
+}
+
+/* ================= AMAZON ================= */
+const AMZ_TYPE = {Earrings: 'EARRING', 'Pendant sets': 'JEWELRY_SET', 'Necklace sets': 'JEWELRY_SET', 'Mala sets': 'NECKLACE', Bracelets: 'BRACELET', 'Gift boxes': 'JEWELRY_SET'};
+function amzGroup(cat) { if (isEar(cat)) return 'Earrings'; if (/pendant/i.test(cat)) return 'Pendant sets'; if (/mala/i.test(cat)) return 'Mala sets'; if (/necklace|choker|kundan/i.test(cat)) return 'Necklace sets'; if (/bracelet/i.test(cat)) return 'Bracelets'; if (/gift/i.test(cat)) return 'Gift boxes'; return ''; }
+/* [field, template attribute key, template label, requirement] */
+const AMZ_COMMON = [
+ ['id','contribution_sku#1.value','SKU','Required'],['productType','product_type#1.value','Product Type','Required'],['action','::record_action','Listing Action','Optional'],
+ ['itemName','item_name[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Item Name','Required'],['brand','brand[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Brand Name','Required'],
+ ['idType','amzn1.volt.ca.product_id_type','Product Id Type','Required'],['idValue','amzn1.volt.ca.product_id_value','Product Id','Conditionally Required'],
+ ['browseNode','recommended_browse_nodes[marketplace_id=A21TJRUUN4KGV]#1.value','Recommended Browse Nodes','Optional'],
+ ['audienceT','target_audience[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Target Audience','Conditionally Required'],
+ ['manufacturer','manufacturer[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Manufacturer','Conditionally Required'],
+ ['description','product_description[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Product Description','Required'],
+ ['bullet1','bullet_point[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Bullet Point','Required'],['bullet2','bullet_point[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#2.value','Bullet Point',''],['bullet3','bullet_point[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#3.value','Bullet Point',''],['bullet4','bullet_point[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#4.value','Bullet Point',''],['bullet5','bullet_point[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#5.value','Bullet Point',''],
+ ['genericKeywords','generic_keyword[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Generic Keyword','Optional'],
+ ['department','department[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Department Name','Conditionally Required'],['gender','target_gender[marketplace_id=A21TJRUUN4KGV]#1.value','Target Gender','Recommended'],
+ ['material','material[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Material','Conditionally Required'],['items','number_of_items[marketplace_id=A21TJRUUN4KGV]#1.value','Number of Items','Conditionally Required'],
+ ['itemTypeName','item_type_name[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Item Type Name','Conditionally Required'],['colour','color[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Color','Conditionally Required'],
+ ['metalType','metal_type[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Metal Type','Conditionally Required'],
+ ['stoneType','stones[marketplace_id=A21TJRUUN4KGV]#1.type[language_tag=en_IN].value','Stone Type','Conditionally Required'],
+ ['occasion','occasion_type[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Occasion','Recommended'],
+ ['hsnEntity','external_product_information[marketplace_id=A21TJRUUN4KGV]#1.entity','External Product Information Entity','Conditionally Required'],['hsn','external_product_information[marketplace_id=A21TJRUUN4KGV]#1.value','External Product Information','Conditionally Required'],
+ ['itemWeight','item_weight[marketplace_id=A21TJRUUN4KGV]#1.value','Item Weight','Conditionally Required'],['weightUnit','item_weight[marketplace_id=A21TJRUUN4KGV]#1.unit','Item Weight Unit','Conditionally Required'],
+ ['condition','condition_type[marketplace_id=A21TJRUUN4KGV]#1.value','Item Condition','Conditionally Required'],
+ ['fulfil','fulfillment_availability#1.fulfillment_channel_code','Fulfillment Channel Code (IN)','Conditionally Required'],['quantity','fulfillment_availability#1.quantity','Quantity (IN)','Conditionally Required'],
+ ['price','purchasable_offer[marketplace_id=A21TJRUUN4KGV][audience=ALL]#1.our_price#1.schedule#1.value_with_tax','Your Price INR (Sell on Amazon, IN)','Conditionally Required'],
+ ['mrp','purchasable_offer[marketplace_id=A21TJRUUN4KGV][audience=ALL]#1.maximum_retail_price#1.schedule#1.value_with_tax','Maximum Retail Price (Sell on Amazon, IN)','Conditionally Required'],
+ ['origin','country_of_origin[marketplace_id=A21TJRUUN4KGV]#1.value','Country of Origin','Required'],['batteries','batteries_required[marketplace_id=A21TJRUUN4KGV]#1.value','Are batteries required?','Conditionally Required'],
+ ['dg','supplier_declared_dg_hz_regulation[marketplace_id=A21TJRUUN4KGV]#1.value','Dangerous Goods Regulations','Required']
+];
+const AMZ_EXTRA = {
+  EARRING: [['earringDesign','earring_design[marketplace_id=A21TJRUUN4KGV]#1.value','Earring Design','Optional'],['closure','back_finding[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Back Finding','Conditionally Required']],
+  JEWELRY_SET: [['comp1','included_components[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Included Components','Conditionally Required'],['comp2','included_components[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#2.value','Included Components',''],['setName','set_name[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Set Name','Optional']],
+  NECKLACE: [['chainType','chain_type[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Chain Type','Conditionally Required'],['clasp','clasp_type[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Clasp Type','Conditionally Required']],
+  BRACELET: [['clasp','clasp_type[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Clasp Type','Conditionally Required'],['size','size[marketplace_id=A21TJRUUN4KGV][language_tag=en_IN]#1.value','Size','Conditionally Required']]
+};
+const AMZ_REQUIRED = {base: ['id','productType','itemName','brand','idType','idValue','description','bullet1','price','mrp','quantity','colour','material','origin'], JEWELRY_SET: ['components'], EARRING: [], NECKLACE: [], BRACELET: []};
+const AMZ_TYPE_PHRASE = {Earrings: 'Earrings for Women', 'Pendant sets': 'Pendant Set with Earrings for Women', 'Necklace sets': 'Necklace Set with Earrings for Women', 'Mala sets': 'Mala Necklace for Women', Bracelets: 'Bracelet for Women', 'Gift boxes': 'Jewellery Gift Box for Women'};
+const AMZ_ITEMTYPE = {EARRING: 'Earrings', JEWELRY_SET: 'Jewellery Set', NECKLACE: 'Necklace', BRACELET: 'Bracelet'};
+function amazonGenerate(p, cur = {}) {
+  const g = amzGroup(p.category); const type = AMZ_TYPE[g] || '';
+  const stone = (p.stone || '').replace(/\s*\(.*\)/, '');
+  const occ = p.occasion || (g === 'Necklace sets' ? 'Wedding and Festive' : g === 'Bracelets' ? 'Daily Wear and Gifting' : 'Party and Festive');
+  let title = ['Glamnaari', p.name, stone && !p.name.toLowerCase().includes(stone.toLowerCase()) ? stone : '', AMZ_TYPE_PHRASE[g] || 'Jewellery for Women'].filter(Boolean).join(' ');
+  title = clip(title + ', ' + occ + ' Jewellery', 150);
+  const tbc = 'To be confirmed';
+  const comps = g === 'Earrings' ? '1 pair of earrings' : g === 'Pendant sets' ? '1 pendant with chain + 1 pair of earrings' : g === 'Necklace sets' ? '1 necklace + 1 pair of earrings' : g === 'Mala sets' ? '1 mala necklace' : g === 'Bracelets' ? '1 bracelet' : g === 'Gift boxes' ? tbc : '';
+  const b = [
+    `DESIGN: ${p.design ? p.design : (p.name + ' with ' + (stone ? stone.toLowerCase() + ' detailing' : 'a polished finish'))}${p.colour ? ' in ' + p.colour.toLowerCase() : ''}.`,
+    `MATERIAL AND STONES: ${p.material || tbc}${stone ? '; ' + stone : ''}.`,
+    `COMFORT AND FIT: ${p.weight ? 'Item weight about ' + p.weight + ' g' : 'Lightweight for long wear'}${p.closure ? '; ' + p.closure.toLowerCase() + ' closure' : ''}${p.dimensions ? '; size ' + p.dimensions : ''}.`,
+    `OCCASIONS: Suited to ${occ.toLowerCase()}.`,
+    `WHAT'S IN THE BOX: ${comps || tbc}. A thoughtful gift for birthdays, anniversaries and festivals.`
+  ];
+  const titleWords = new Set(words(title.toLowerCase().replace(/[^a-z0-9\s]/g, ' ')));
+  const pool = ['artificial','fashion','imitation','jewellery','jewelry','women','girls','gift','stylish','trendy','traditional','ethnic','western','wedding','festive','party','daily','wear','lightweight', ...(g === 'Earrings' ? ['earrings','studs','drops','danglers','jhumka','ear','rings'] : []), ...(g === 'Bracelets' ? ['bracelet','kada','hand','chain','korean'] : []), ...(/set/i.test(g) ? ['necklace','set','choker','pendant','haar'] : []), ...(stone ? words(stone.toLowerCase()) : []), ...(p.colour ? words(p.colour.toLowerCase()) : [])];
+  let kw = [...new Set(pool.filter(w => !titleWords.has(w) && w !== 'glamnaari'))].join(' ');
+  while (new Blob([kw]).size > 250) kw = kw.slice(0, kw.lastIndexOf(' '));
+  const r = Object.assign({}, cur, {
+    id: cur.id || p.id, productId: p.id, productType: type, itemName: title, bullet1: b[0], bullet2: b[1], bullet3: b[2], bullet4: b[3], bullet5: b[4],
+    description: (p.description || seoGenerate(p).description).replace(/\n+/g, ' ').replace(/gold[\s-]*plated/gi, 'gold-tone'), genericKeywords: kw,
+    browseNode: cur.browseNode || (type === 'JEWELRY_SET' ? 'Jewellery > Women > Jewelry Sets (2152562031)' : ''), material: p.material || cur.material || '', stoneType: stone || cur.stoneType || '', colour: p.colour || cur.colour || '',
+    occasion: occ, components: comps === tbc ? (cur.components || '') : comps, itemWeight: p.weight || cur.itemWeight || '', price: p.price || cur.price || '', mrp: p.mrp || cur.mrp || '', quantity: p.stock ?? cur.quantity ?? '',
+    idType: cur.idType || '', idValue: cur.idValue || '', hsn: cur.hsn || '71171190', origin: cur.origin || 'India', updated: today()
+  });
+  return amazonValidate(r);
+}
+function amazonValidate(r) {
+  const issues = [];
+  const req = AMZ_REQUIRED.base.concat(AMZ_REQUIRED[r.productType] || []);
+  req.forEach(k => { if (r[k] === '' || r[k] == null || /to be confirmed/i.test(String(r[k]))) issues.push(k === 'idValue' ? 'Product ID (GTIN) missing: add the real barcode or get a GTIN exemption' : (SCHEMA.amazon.fields.find(f => f[0] === k)?.[1] || k) + ' missing'); });
+  if (!r.productType) issues.push('Category has no Amazon product type mapping');
+  [1, 2, 3, 4, 5].forEach(i => { const v = r['bullet' + i]; if (v && v.length > 500) issues.push('Bullet ' + i + ' over 500 characters'); if (/to be confirmed/i.test(v || '')) issues.push('Bullet ' + i + ' has unconfirmed facts'); });
+  if ((r.itemName || '').length > 200) issues.push('Title over 200 characters');
+  if (/\b(best|sale|offer|free shipping|discount|cheapest|100% genuine)\b/i.test(r.itemName || '')) issues.push('Title has promotional words Amazon does not allow');
+  if (r.price && r.mrp && +r.price > +r.mrp) issues.push('Price above MRP');
+  if (r.idValue && !/^\d{8,14}$/.test(String(r.idValue).replace(/\s/g, ''))) issues.push('Product ID should be 8-14 digits (EAN/UPC)');
+  if (new Blob([r.genericKeywords || '']).size > 250) issues.push('Search terms over 250 bytes');
+  if (!r.browseNode) issues.push('Browse node: pick it in Seller Central (not guessed here)');
+  r.issues = issues.join(' | ');
+  r.status = issues.some(i => /GTIN/.test(i)) ? 'Blocked: needs GTIN' : issues.length ? 'Needs Review' : (r.status === 'Approved' ? 'Approved' : 'Ready for review');
+  return r;
+}
+function amazonExportRows(list) {
+  const types = [...new Set(list.map(r => r.productType).filter(Boolean))];
+  const cols = AMZ_COMMON.concat(...types.map(t => AMZ_EXTRA[t] || [])).filter((c, i, a) => a.findIndex(x => x[1] === c[1]) === i);
+  const val = (r, k) => {
+    const map = {action: 'Create or Replace (Full Update)', brand: 'Glamnaari', audienceT: 'Women', manufacturer: 'GlamNaari', department: 'Womens', gender: 'Female', items: r.productType === 'JEWELRY_SET' ? 2 : 1, itemTypeName: AMZ_ITEMTYPE[r.productType] || '', metalType: r.metalType, hsnEntity: r.hsn ? 'HSN Code' : '', weightUnit: r.itemWeight ? 'Grams' : '', condition: 'New', fulfil: 'Fulfillment by Merchant (Default)', batteries: 'No', dg: 'Not Applicable', comp1: (r.components || '').split('+')[0]?.trim(), comp2: (r.components || '').split('+')[1]?.trim() || '', setName: r.productType === 'JEWELRY_SET' ? (DB.products.find(p => p.id === r.productId)?.name || '') : '', closure: DB.products.find(p => p.id === r.productId)?.closure || '', earringDesign: '', chainType: '', clasp: '', size: ''};
+    return k in map ? (map[k] ?? '') : (r[k] ?? '');
+  };
+  return [cols.map(c => c[2]), cols.map(c => c[1]), cols.map(c => c[3]), ...list.map(r => cols.map(c => val(r, c[0])))];
+}
+
+/* ================= SOCIAL ================= */
+const SOCIAL_CATS = ['Anti-tarnish demo','Jewellery styling','Party wear looks','Kundan jewellery','American Diamond jewellery','Everyday jewellery','Bracelet styling','Jewellery gifting','Customer testimonials','Founder stories','Product launches'];
+const HOOKS = {
+ 'Anti-tarnish demo': ['Pani, perfume, pasina… aur phir bhi chamak same? Dekho 👀', 'Maine ye earrings 30 din daily pehne. Result dekh ke shock ho jaoge', 'Kaali padne wali jewellery se tang aa gaye ho? Ye dekho', 'Anti-tarnish ka asli test: live, no filter'],
+ 'Jewellery styling': ['Ek kurta, 3 earrings, 3 bilkul alag looks', 'Simple outfit ko instantly fancy kaise banaye? Bas ye ek step', 'POV: tum outfit repeat kar rahi ho, par koi notice nahi karega', 'Saree ke saath kaunse earrings? Face shape ke hisaab se dekho'],
+ 'Party wear looks': ['Party mein sabki nazar tum par… thanks to these earrings ✨', 'Last minute party plan? 2 minute mein glam ready', 'Cocktail night ke liye ye pair = full main character energy', 'Shaadi season ka sabse underrated party look'],
+ 'Kundan jewellery': ['Rajwadi feel, bina heavy weight ke 👑', 'Dulhan ki behen ho? Ye kundan set miss mat karna', 'Lehenga ready hai, par jewellery? Problem solved', 'Kundan ka royal look, budget mein'],
+ 'American Diamond jewellery': ['Real diamond hai ya AD? Guess karo 💎', 'Itni sparkle, itna kam price? AD jewellery explained', 'Reception look ke liye AD earrings hi kyun?', 'Camera on, sparkle on: AD ka magic dekho'],
+ 'Everyday jewellery': ['Office se date tak, ek hi pair', 'Daily wear ke liye lightweight earrings jo din bhar pata bhi na chale', 'College jaane wali girls, ye studs aapke liye', 'Minimal hai, par boring bilkul nahi'],
+ 'Bracelet styling': ['Watch ke saath bracelet stack karne ka sahi tareeka', 'Ek bracelet ya teen? Stack game strong karo', 'Korean glass stone bracelets ka craze samjho', 'Haath khaali lag raha hai? Ye fix'],
+ 'Jewellery gifting': ['Behen ka birthday aur idea nahi? Ye gift box dekho 🎁', 'Bridesmaids ke liye perfect gift, budget friendly', 'Rakhi / Diwali gifting sorted in 10 seconds', 'Gift jo sach mein pehna jayega'],
+ 'Customer testimonials': ['Hamari customer ne kya kaha, unhi ke words mein', 'Unboxing reaction: no script, no filter', '1 mahine baad bhi same shine? Customer review dekho', 'Wedding mein pehna aur compliments hi compliments'],
+ 'Founder stories': ['Glamnaari kaise shuru hua? Ek chhoti si kahani', 'Har piece pack karne se pehle hum ye check karte hain', 'Ek chhoti team, bada sapna: behind the scenes', 'Designs choose karte waqt hum ye 3 cheezein dekhte hain'],
+ 'Product launches': ['Naya drop aa gaya! Sabse pehle tum dekho 👀', 'Ye collection 2 mahine se ban raha tha… finally!', 'New arrivals: kaunsa pair tumhara favourite?', 'Limited pieces, jaldi decide karo']
+};
+const TAGS = {
+ base: ['#glamnaari', '#fashionjewellery', '#artificialjewellery', '#jewelleryaddict', '#indianjewellery'],
+ 'Anti-tarnish demo': ['#antitarnishjewellery', '#antitarnish', '#waterproofjewellery'], 'Jewellery styling': ['#jewellerystyling', '#ootdindia', '#stylingtips'],
+ 'Party wear looks': ['#partywearearrings', '#partylook', '#earringsofinstagram'], 'Kundan jewellery': ['#kundanjewellery', '#kundanset', '#bridaljewellery', '#weddingjewellery'],
+ 'American Diamond jewellery': ['#americandiamond', '#adjewellery', '#cubiczirconia'], 'Everyday jewellery': ['#dailywearjewellery', '#minimaljewellery', '#officewear'],
+ 'Bracelet styling': ['#braceletstack', '#koreanjewellery', '#bracelets'], 'Jewellery gifting': ['#giftsforher', '#jewellerygifts', '#bridesmaidgifts'],
+ 'Customer testimonials': ['#customerreview', '#happycustomer', '#unboxing'], 'Founder stories': ['#smallbusinessindia', '#womeninbusiness', '#behindthescenes'], 'Product launches': ['#newarrivals', '#newcollection', '#jewellerylaunch']
+};
+const CTAS = ['Shop now on glamnaari.com, link in bio 🛍️', 'Comment "LINK" and hum DM kar denge', 'Save karo next party ke liye 💾', 'Tag that friend jo ye pehnegi', 'Limited stock, abhi order karo: glamnaari.com'];
+function socialIdea(cat, product, seed) {
+  const hook = pick(HOOKS[cat] || HOOKS['Jewellery styling'], seed);
+  const prod = product ? product.name : '';
+  const cap = `${hook}\n\n${prod ? prod + (product.price ? ' at ₹' + fmt(product.price) : '') + '. ' : ''}${pick(['Lightweight, comfy aur full glam.', 'Sparkle jo din bhar saath de.', 'Har outfit ke saath match ho jaye.', 'Design jo compliments laaye.'], seed, 1)}\n\n${pick(CTAS, seed, 2)}`;
+  const tags = [...TAGS.base, ...(TAGS[cat] || [])].join(' ');
+  return {hook, caption: cap, hashtags: tags, cta: pick(CTAS, seed, 2)};
+}
+function creativeBrief(r) {
+  const shots = r.format === 'Reel' ? ['Hook shot in the first 2 seconds: close-up of the jewellery catching light', 'Wear it on: mirror or side-profile shot', 'Detail shot: stones and finish, natural light', 'Packaging moment with the Glamnaari pouch', 'End frame: product name, price and "glamnaari.com"'] : r.format === 'Carousel' ? ['Slide 1: hook text over the hero photo', 'Slides 2-4: styling options or details', 'Slide 5: price and how to order'] : ['One clean hero photo on a beige or white backdrop', 'Short text overlay with the hook'];
+  return `Creative brief: ${r.title || r.category}\nFormat: ${r.format}\nGoal: ${/launch/i.test(r.category) ? 'Announce and drive first orders' : /testimonial/i.test(r.category) ? 'Build trust' : 'Reach and saves, then site visits'}\nHook: ${r.hook}\nShots:\n- ${shots.join('\n- ')}\nOn-screen text: keep it under 8 words per frame, Hinglish ok\nAudio: pick a trending sound inside Instagram (check it is available for business accounts)\nRule: show the real product only; don't change its design, stones or colour\nCTA: ${r.cta}`;
+}
+
+/* ================= SALES MESSAGES ================= */
+const MESSAGES = [
+ ['Cart reminder (1 hour)', 'Ye earrings cart mein hain, par checkout abhi baaki hai! 👀 Stock kam hai, complete karo: {link}'],
+ ['Cart reminder (next day)', 'Kal se tumhara cart wait kar raha hai 🥺 {product} abhi bhi available hai. Order karo: {link}'],
+ ['Cart reminder with code', 'Itna sochna mana hai 😄 Code {code} lagao aur {product} ghar mangao: {link}'],
+ ['Browse reminder', 'Tumne {product} ko dekha, usne tumhe 😉 Ek baar aur dekh lo: {link}'],
+ ['Back in stock', 'Good news! {product} wapas aa gaya hai ✨ Is baar miss mat karna: {link}'],
+ ['Price drop', '{product} ab aur bhi pocket-friendly 💸 Dekho naya price: {link}'],
+ ['Order confirmed', 'Yay! Order mil gaya 🎉 {product} jaldi pack karke bhejenge. Tracking link aate hi share karenge.'],
+ ['Out for delivery', 'Aaj aapki chamak aa rahi hai ✨ Order out for delivery hai, phone paas rakhna!'],
+ ['Review request', 'Kaisa laga {product}? 2 line ka review likh do, humein bahut help hogi 💛 {link}'],
+ ['Festive nudge', 'Festive look complete karna hai? Naye pieces dekho, sab under ₹{price} ✨ {link}'],
+ ['Wishlist nudge', 'Wishlist mein pada {product} pooch raha hai: "kab le jaogi?" 😄 {link}']
+];
+window.GN = {DB, META, TABLES, upsert, parseCSV, toCSV, tableToCSV, headerMap, seoGenerate, seoCheck, amazonGenerate, amazonValidate, amazonExportRows, deriveCategory, words, socialIdea, cleanRow, validateRow, removeRows, hash};
+
+/* ================= SMART IMPORTERS ================= */
+function detectImport(rows) {
+  const h = rows[0].map(x => String(x).trim().toLowerCase());
+  const has = (...k) => k.every(x => h.includes(x));
+  if (has('handle', 'title') && (h.includes('variant price') || h.includes('body (html)'))) return 'shopifyProducts';
+  if (has('name', 'lineitem name')) return 'shopifyOrders';
+  if ((h[0] === 'top queries' || h[0] === 'query') && h.includes('impressions')) return 'gscQueries';
+  if ((h[0] === 'top pages' || h[0] === 'page') && h.includes('impressions')) return 'gscPages';
+  if (h.includes('sku') && h.includes('item name') && h.includes('bullet point')) return 'amazonTemplate';
+  if (h[0] && /listing identity|^sku$/.test(h[0]) && rows[1] && rows[1].map(x => String(x).toLowerCase()).includes('item name')) return 'amazonTemplate2';
+  return 'generic';
+}
+const stripHtml = s => String(s || '').replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<li>/gi, '- ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
+function importShopifyProducts(rows) {
+  const h = rows[0].map(x => x.trim().toLowerCase()); const c = k => h.indexOf(k);
+  const by = new Map();
+  rows.slice(1).forEach(r => {
+    const handle = r[c('handle')]; if (!handle) return;
+    let p = by.get(handle);
+    if (!p) { p = {handle, imgs: 0}; by.set(handle, p); }
+    const g = k => c(k) >= 0 ? r[c(k)] : '';
+    if (g('title')) { p.title = g('title'); p.body = g('body (html)'); p.type = g('type'); p.tags = g('tags'); p.seo = g('seo title'); p.meta = g('seo description'); p.status = g('status'); }
+    if (!p.sku && g('variant sku')) p.sku = g('variant sku');
+    if (p.price == null && g('variant price') !== '') p.price = num(g('variant price'));
+    if (p.mrp == null && g('variant compare at price') !== '') p.mrp = num(g('variant compare at price'));
+    if (g('variant inventory qty') !== '') p.stock = (p.stock || 0) + (num(g('variant inventory qty')) || 0);
+    if (p.grams == null && num(g('variant grams'))) p.grams = num(g('variant grams'));
+    if (g('image src')) { p.imgs++; if (!p.alt && g('image alt text')) p.alt = g('image alt text'); }
+  });
+  const list = [...by.values()].filter(p => p.title).map(p => ({id: p.sku && p.sku.length > 2 ? p.sku : 'SHP-' + p.handle, name: p.title.split('|')[0].trim(), seoTitle: p.title, category: deriveCategory(p.type, p.tags, p.title), handle: p.handle, price: p.price ?? '', mrp: p.mrp ?? '', stock: p.stock ?? '', invStatus: stockStatus(p.stock), weight: p.grams || '', metaTitle: p.seo || '', metaDesc: p.meta || '', description: stripHtml(p.body), altText: p.alt || '', imgOriginal: p.imgs ? 'Yes (' + p.imgs + ' photos on Shopify)' : '', keywords: /anti-tarnish/i.test(p.tags || '') ? 'anti tarnish' : '', stone: /american diamond/i.test(p.tags || '') ? 'American Diamond (CZ)' : '', audience: 'Women', updated: today()}));
+  /* the snapshot used SHP-<legacyId> for SKU-less products; match those by handle so they don't duplicate */
+  list.forEach(p => { if (/^SHP-/.test(p.id)) { const ex = DB.products.find(x => x.handle === p.handle); if (ex) p.id = ex.id; } });
+  return {table: 'products', rows: list, note: 'Shopify product export: ' + list.length + ' products'};
+}
+function importShopifyOrders(rows) {
+  const h = rows[0].map(x => x.trim().toLowerCase()); const c = k => h.indexOf(k);
+  const by = new Map();
+  rows.slice(1).forEach(r => {
+    const g = k => c(k) >= 0 ? r[c(k)] : ''; const id = g('name'); if (!id) return;
+    let o = by.get(id);
+    if (!o) { o = {id, lines: [], items: 0}; by.set(id, o); }
+    if (g('created at')) { o.date = g('created at').slice(0, 10); o.financial = g('financial status'); o.fulfillment = g('fulfillment status'); o.total = num(g('total')); o.cancelled = g('cancelled at') ? 'Yes' : 'No'; o.refund = num(g('refunded amount')) || 0; const em = g('email').trim().toLowerCase(); o.customerKey = em ? 'C-' + hash(em) : ''; }
+    const q = num(g('lineitem quantity')) || 1; const n = g('lineitem name');
+    if (n) { o.lines.push(n + ' x' + q); o.items += q; }
+  });
+  const list = [...by.values()].map(o => ({id: o.id, date: o.date || '', status: o.cancelled === 'Yes' ? 'Cancelled' : (o.fulfillment || 'unfulfilled'), financial: o.financial || '', fulfillment: o.fulfillment || '', total: o.total ?? '', items: o.items, lines: o.lines.join('; '), category: guessCat(o.lines[0]), customerKey: o.customerKey, cancelled: o.cancelled || 'No', refund: o.refund || 0}));
+  const counts = {}; list.forEach(o => { if (o.customerKey) counts[o.customerKey] = (counts[o.customerKey] || 0) + 1; });
+  DB.orders.forEach(o => { if (o.customerKey) counts[o.customerKey] = (counts[o.customerKey] || 0) + (list.some(x => x.id === o.id) ? 0 : 1); });
+  const sorted = list.slice().sort((a, b) => a.date.localeCompare(b.date)); const seen = {};
+  sorted.forEach(o => { if (!o.customerKey) { o.returning = ''; return; } seen[o.customerKey] = (seen[o.customerKey] || 0) + 1; o.returning = seen[o.customerKey] > 1 ? 'Yes' : 'No'; });
+  return {table: 'orders', rows: list, note: 'Shopify orders export: ' + list.length + ' orders (emails turned into anonymous keys and dropped)'};
+}
+function guessCat(line) { if (!line) return ''; const n = line.replace(/\s+x\d+$/, ''); const p = DB.products.find(x => n.toLowerCase().startsWith(x.name.toLowerCase())); return p ? p.category : deriveCategory('', '', n); }
+function importGsc(rows, kind) {
+  const h = rows[0].map(x => x.trim().toLowerCase()); const c = k => h.indexOf(k);
+  const list = rows.slice(1).map(r => { const k = r[0].trim(); const ctr = num(r[c('ctr')]); return {k, clicks: num(r[c('clicks')]) || 0, impressions: num(r[c('impressions')]) || 0, ctr: ctr == null ? '' : ctr, position: num(r[c('position')]) ?? ''}; }).filter(x => x.k);
+  if (kind === 'gscQueries') {
+    const tracked = new Map(TRACKED_KEYWORDS);
+    return {table: 'keywords', rows: list.map(x => { const ex = DB.keywords.find(r => r.id === x.k.toLowerCase()); return {id: x.k.toLowerCase(), keyword: x.k, group: tracked.get(x.k.toLowerCase()) || ex?.group || kwGroup(x.k), tracked: tracked.has(x.k.toLowerCase()) ? 'Yes' : (ex?.tracked || 'No'), clicks: x.clicks, impressions: x.impressions, ctr: x.ctr, position: x.position, prevPosition: ex?.position ?? '', source: 'Search Console export', period: 'Imported ' + today(), updated: today()}; }), note: 'Search Console queries: ' + list.length};
+  }
+  return {table: 'seoPages', rows: list.map(x => { const ex = DB.seoPages.find(r => r.id === x.k); return {id: x.k, url: x.k, pageType: /\/products\//.test(x.k) ? 'Product' : /\/collections\//.test(x.k) ? 'Collection' : /\/blogs?\//.test(x.k) ? 'Blog' : /\/pages\//.test(x.k) ? 'Page' : 'Home / other', clicks: x.clicks, impressions: x.impressions, ctr: x.ctr, position: x.position, prevClicks: ex?.clicks ?? '', source: 'Search Console export', period: 'Imported ' + today(), updated: today()}; }), note: 'Search Console pages: ' + list.length};
+}
+function importAmazonTemplate(rows) {
+  let hi = rows.findIndex(r => r.map(x => String(x).trim().toLowerCase()).includes('item name'));
+  const h = rows[hi].map(x => String(x).trim().toLowerCase());
+  let start = hi + 1; while (rows[start] && /contribution_sku|^required$|^optional$/i.test(String(rows[start][0]).trim())) start++;
+  const occ = (label, n = 0) => { let k = -1; for (let i = 0, f = 0; i < h.length; i++) if (h[i] === label) { if (f === n) { k = i; break; } f++; } return k; };
+  const g = (r, l, n) => { const i = occ(l, n); return i >= 0 ? (r[i] || '') : ''; };
+  const list = rows.slice(start).filter(r => r[0]).map(r => amazonValidate({id: r[0], productId: '', productType: g(r, 'product type'), itemName: g(r, 'item name'), bullet1: g(r, 'bullet point', 0), bullet2: g(r, 'bullet point', 1), bullet3: g(r, 'bullet point', 2), bullet4: g(r, 'bullet point', 3), bullet5: g(r, 'bullet point', 4), description: g(r, 'product description'), genericKeywords: g(r, 'generic keyword'), browseNode: g(r, 'recommended browse nodes'), material: g(r, 'material'), metalType: g(r, 'metal type'), stoneType: g(r, 'stone type'), colour: g(r, 'color'), occasion: g(r, 'occasion'), components: [g(r, 'included components', 0), g(r, 'included components', 1)].filter(Boolean).join(' + '), itemWeight: g(r, 'item weight'), price: g(r, 'your price inr (sell on amazon, in)'), mrp: g(r, 'maximum retail price (sell on amazon, in)'), quantity: g(r, 'quantity (in)'), idType: g(r, 'product id type'), idValue: g(r, 'product id'), hsn: g(r, 'external product information'), origin: g(r, 'country of origin'), updated: today()}));
+  return {table: 'amazon', rows: list, note: 'Amazon template rows: ' + list.length};
+}
+function runImport(text, fname, target, mode) {
+  let rows; try { rows = parseCSV(text); } catch (e) { toast('That file is not a readable CSV'); return; }
+  if (rows.length < 2) { toast('No data rows found in ' + fname); return; }
+  const kind = target === 'auto' ? detectImport(rows) : 'generic';
+  let job;
+  if (kind === 'shopifyProducts') job = importShopifyProducts(rows);
+  else if (kind === 'shopifyOrders') job = importShopifyOrders(rows);
+  else if (kind === 'gscQueries' || kind === 'gscPages') job = importGsc(rows, kind);
+  else if (kind === 'amazonTemplate' || kind === 'amazonTemplate2') job = importAmazonTemplate(rows);
+  else {
+    const t = target === 'auto' ? guessTable(rows[0]) : target;
+    if (!t) { toast('Choose which table this file belongs to, then import again.', 5000); return; }
+    const map = headerMap(t, rows[0]);
+    if (!map.includes('id') && !['keywords', 'backlinks', 'tasks', 'social', 'campaigns', 'links', 'reviews'].includes(t)) { toast('This file needs an ID column for ' + SCHEMA[t].label, 5000); return; }
+    job = {table: t, rows: rows.slice(1).map(r => { const o = {}; map.forEach((k, i) => { if (k) o[k] = r[i]; }); return o; }), note: SCHEMA[t].label + ' CSV'};
+  }
+  const res = upsert(job.table, job.rows, mode);
+  const changed = DB[job.table].filter(r => job.rows.some(x => String(x.id) === String(r.id)));
+  log('Import ' + fname, `${job.note}. Added ${res.added}, updated ${res.updated}, skipped ${res.skipped}, duplicates in file ${res.dupInFile}, invalid ${res.invalid}`, res.invalid && !res.added && !res.updated ? 'Failed' : 'Completed');
+  commit(job.table, changed);
+  modal(`<h3>Import finished</h3><p>${esc(job.note)} into <b>${esc(SCHEMA[job.table].label)}</b>.</p><ul><li>Added: ${res.added}</li><li>Updated: ${res.updated}</li><li>Skipped (already there): ${res.skipped}</li><li>Duplicate rows inside the file: ${res.dupInFile}</li><li>Rows with problems: ${res.invalid}</li></ul>${res.errors.length ? '<p class="warn">' + res.errors.map(esc).join('<br>') + '</p>' : ''}`);
+  render();
+}
+function guessTable(headers) { let best = null, score = 0; TABLES.forEach(t => { const s = headerMap(t, headers).filter(Boolean).length; if (s > score) { score = s; best = t; } }); return score >= 2 ? best : null; }
+
+/* ================= UI HELPERS ================= */
+const ICONS = {home: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z', audit: 'M9 5h6M9 3h6v4H9zM6 5H5a1 1 0 00-1 1v14a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-1M8 13l3 3 5-6', shop: 'M4 7h16l-1 13H5zM8 7a4 4 0 018 0', seo: 'M4 6h16M4 12h10M4 18h7M17 15l3 3m-1.5-4.5a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0z', search: 'M3 20l5-6 4 3 6-8 3 3', amazon: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1', insta: 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zm5 5a4 4 0 100 8 4 4 0 000-8zM17.5 6.5h0', img: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h0', sales: 'M4 19V9M10 19V5M16 19v-7M22 19H2', chart: 'M4 4v16h16M8 14l3-3 3 2 5-6', data: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3', tools: 'M14 6l4 4M3 21l3-1 11-11-2-2L4 18z', help: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 015 .5c0 2-2.5 2-2.5 4M12 17h0'};
+const NAV = [['', 'Overview'], ['home', 'Control center', 'home'], ['audit', 'Existing work audit', 'audit'], ['', 'Modules'], ['shopify', 'Shopify growth', 'shop'], ['seo-content', 'Product SEO writer', 'seo'], ['search', 'Google SEO', 'search'], ['amazon', 'Amazon India', 'amazon'], ['backlinks', 'Backlinks', 'link'], ['social', 'Instagram', 'insta'], ['images', 'Product images', 'img'], ['sales', 'Sales & conversion', 'sales'], ['analytics', 'Orders & customers', 'chart'], ['', 'System'], ['data', 'Data & sync', 'data'], ['tools', 'Free tools', 'tools'], ['setup', 'Setup & status', 'help']];
+function navHTML(cur) { return NAV.map(([k, l, i]) => !k ? `<div class="grp">${l}</div>` : `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICONS[i]}"/></svg>${l}</a>`).join(''); }
+const pill = (txt, kind) => `<span class="pill ${kind ? 'p-' + kind : ''}">${esc(txt)}</span>`;
+function statusPill(s) { s = s || 'Not Started'; const k = /complete|approved|live|ready|published|in stock|verified|yes/i.test(s) ? 'ok' : /fail|blocked|reject|out of stock|not found/i.test(s) ? 'bad' : /review|progress|draft|low|contacted|submitted|follow/i.test(s) ? 'warn' : 'info'; return pill(s, k); }
+const progress = (a, b) => `<div class="prog" role="progressbar" aria-valuenow="${Math.round(pct(a, b) || 0)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(100, pct(a, b) || 0)}%"></i></div>`;
+function table(cols, rows, opts = {}) {
+  if (!rows.length) return `<div class="card note">${opts.empty || 'Nothing here yet.'}</div>`;
+  return `<div class="tbl"><table class="stack"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${c[2] ? c[2](r) : esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function editForm(t, row, fields) {
+  const f = SCHEMA[t].fields.filter(x => !fields || fields.includes(x[0]));
+  return `<form class="form" id="editForm">${f.map(([k, l]) => { const v = row[k] ?? ''; const long = ['description', 'caption', 'notes', 'requirements', 'care', 'metaDesc', 'lines', 'issues', 'hook', 'bullet1', 'bullet2', 'bullet3', 'bullet4', 'bullet5', 'genericKeywords', 'detail', 'text'].includes(k); const sel = SELECTS[k]; return `<div style="${long ? 'grid-column:1/-1' : ''}"><label for="f_${k}">${esc(l)}</label>${sel ? `<select id="f_${k}" name="${k}">${['', ...sel].map(o => `<option ${String(o) === String(v) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : long ? `<textarea id="f_${k}" name="${k}">${esc(v)}</textarea>` : `<input id="f_${k}" name="${k}" type="${NUMERIC.has(k) ? 'number' : (k === 'date' || k === 'due' || k === 'start' || k === 'end' || k === 'verifiedOn') ? 'date' : 'text'}" step="any" value="${esc(v)}" ${k === 'id' && row.id ? 'readonly' : ''}>`}</div>`; }).join('')}<div style="grid-column:1/-1;display:flex;gap:8px;margin-top:10px"><button class="btn gold" type="submit">Save</button>${row.id ? '<button class="btn danger" type="button" id="delRow">Delete</button>' : ''}</div></form>`;
+}
+const IMG_STATES = ['Not Started', 'In Progress', 'Needs Review', 'Approved', 'Completed'];
+const SELECTS = {status: null, category: CATEGORIES, invStatus: ['In stock', 'Low stock', 'Out of stock'], contentStatus: STATUSES, linkType: ['Guest posting', 'Editorial mention', 'Business listing', 'Relevant directory', 'Resource page', 'Fashion blog contribution', 'Brand profile page'], format: ['Reel', 'Carousel', 'Post', 'Story'], productType: ['EARRING', 'JEWELRY_SET', 'NECKLACE', 'BRACELET'], priority: ['High', 'Medium', 'Low'], tracked: ['Yes', 'No'], pageType: ['Product', 'Collection', 'Blog', 'Page', 'Home / other'], kind: ['Internal link', 'Broken URL', 'Redirect'], imgWhite: IMG_STATES, imgLifestyle: IMG_STATES, imgPackaging: IMG_STATES, imgMarketplace: IMG_STATES, imgInstagram: IMG_STATES, idType: ['EAN', 'UPC', 'GTIN', 'GTIN exempt'], periodType: ['Week', 'Month', 'Day'], returning: ['Yes', 'No'], cancelled: ['Yes', 'No']};
+const STATUS_BY_TABLE = {tasks: STATUSES, social: ['Planned', 'Drafted', 'Approved', 'Published', 'Completed'], backlinks: ['Researching', 'Ready to contact', 'Contacted', 'Follow-up due', 'Submitted', 'Live (verified)', 'Not found', 'Rejected'], amazon: ['Needs Review', 'Blocked: needs GTIN', 'Ready for review', 'Approved', 'Uploaded'], campaigns: ['Planned', 'Live', 'Ended'], links: ['To fix', 'Fixed', 'OK'], reviews: ['Published', 'Pending', 'Replied']};
+function openEditor(t, id, fields, title) {
+  const row = id ? DB[t].find(r => String(r.id) === String(id)) : {};
+  SELECTS.status = STATUS_BY_TABLE[t] || null;
+  modal(`<h3>${esc(title || (id ? 'Edit' : 'Add') + ' ' + SCHEMA[t].label.toLowerCase())}</h3>` + editForm(t, row || {}, fields));
+  $('#editForm').onsubmit = e => {
+    e.preventDefault(); const o = Object.fromEntries(new FormData(e.target)); if (!o.id && row && row.id) o.id = row.id;
+    if (!o.id) o.id = t === 'products' ? 'P-' + hash(o.name || Math.random()) : t === 'backlinks' && o.domain ? 'BL-' + hash(o.domain.toLowerCase()) : uid(t.slice(0, 3).toUpperCase());
+    if (t === 'products') o.updated = today(); if (t === 'backlinks' && !o.added) o.added = today(); if (t === 'tasks' && !o.created) o.created = today();
+    if (t === 'backlinks' && !id && DB.backlinks.some(b => b.domain && o.domain && b.domain.toLowerCase() === o.domain.toLowerCase())) { toast('That domain is already in your list'); return; }
+    if (t === 'backlinks' && /casino|betting|loan|pbn|seo-?link|backlink-?sale/i.test(o.domain + o.url)) { toast('Skipped: that looks like a spam or link-selling site'); return; }
+    const r = upsert(t, [o], 'merge'); if (r.invalid) { toast(r.errors[0]); return; }
+    if (t === 'amazon') amazonValidate(DB.amazon.find(x => x.id === o.id));
+    log((id ? 'Edit ' : 'Add ') + SCHEMA[t].label, o.id); commit(t, [DB[t].find(x => String(x.id) === String(o.id))]); closeModal(); render();
+  };
+  const d = $('#delRow'); if (d) d.onclick = () => { if (d.dataset.sure) { removeRows(t, [id]); log('Delete ' + SCHEMA[t].label, id); commit(t, null, {deleteIds: [id]}); closeModal(); render(); } else { d.dataset.sure = 1; d.textContent = 'Click again to delete'; } };
+}
+function lineChart(points, opts = {}) {
+  if (!points.length) return '<p class="note">No data yet.</p>';
+  const W = 600, H = 200, P = 30; const max = Math.max(...points.map(p => p.v), 1);
+  const x = i => P + (points.length === 1 ? (W - 2 * P) / 2 : i * (W - 2 * P) / (points.length - 1)); const y = v => H - P - (v / max) * (H - 2 * P);
+  const d = points.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || 'chart')}"><line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="var(--line)"/><path d="${d} L${x(points.length - 1)} ${H - P} L${x(0)} ${H - P}Z" fill="var(--goldsoft)"/><path d="${d}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>${points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="var(--gold)"><title>${esc(p.l)}: ${fmt(p.v)}</title></circle>${points.length <= 14 || i % Math.ceil(points.length / 10) === 0 ? `<text x="${x(i)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="var(--mute)">${esc(p.l)}</text>` : ''}`).join('')}<text x="${P}" y="16" font-size="11" fill="var(--mute)">max ${fmt(max)}</text></svg>`;
+}
+function bars(items, fmtv = fmt) { const max = Math.max(...items.map(i => i[1]), 1); return `<div class="bars">${items.map(([l, v]) => `<div class="row"><span title="${esc(l)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l)}</span><i style="width:${(v / max * 100).toFixed(1)}%"></i><span>${fmtv(v)}</span></div>`).join('')}</div>`; }
+
+/* ================= WORKFLOWS ================= */
+function stage(label, txt, s) { return {label, txt, s}; }
+function workflows() {
+  const P = DB.products, A = DB.amazon, K = DB.keywords, B = DB.backlinks, S = DB.social, O = DB.orders;
+  const seoBad = P.filter(p => seoCheck(p).some(i => i[0] === 'bad')).length; const reviewQ = P.filter(p => p.contentStatus === 'Needs Review').length; const approved = P.filter(p => ['Approved', 'Completed'].includes(p.contentStatus)).length;
+  const lastLog = re => DB.logs.find(l => re.test(l.action));
+  const gscLog = lastLog(/search console|gsc|queries/i); const failedSync = META.syncError;
+  const amzBlocked = A.filter(r => /GTIN/.test(r.status)).length, amzReady = A.filter(r => /ready|approved/i.test(r.status)).length;
+  const monthKey = today().slice(0, 7); const blMonth = B.filter(b => (b.added || '').startsWith(monthKey)).length; const blLive = B.filter(b => b.status === 'Live (verified)').length;
+  const sMonth = S.filter(s => (s.date || '').startsWith(monthKey));
+  const imgDone = P.filter(p => p.imgWhite === 'Completed').length;
+  const st = (cond, ok, run, fail) => fail ? 's-fail' : ok ? 's-done' : run ? 's-run' : '';
+  return [
+    {name: 'Product SEO content', go: 'seo-content', status: !P.length ? 'Not Started' : reviewQ ? 'Needs Review' : seoBad ? 'In Progress' : 'Completed', steps: [stage('Trigger', 'Product added or imported', P.length ? 's-done' : ''), stage('Data input', P.length + ' products', P.length ? 's-done' : ''), stage('Processing', 'Generate title, meta, description', seoBad ? 's-run' : 's-done'), stage('Validation', seoBad + ' with blocking issues', seoBad ? 's-review' : 's-done'), stage('Action', reviewQ + ' waiting for approval', reviewQ ? 's-review' : approved ? 's-done' : ''), stage('Output', approved + ' approved for Shopify CSV', approved ? 's-done' : '')]},
+    {name: 'Search Console weekly pull', go: 'search', status: gscLog && gscLog.result === 'Failed' ? 'Failed' : K.length ? 'Completed' : 'Not Started', steps: [stage('Trigger', ENV === 'sheets' ? 'Weekly timer in Apps Script' : 'Manual import', K.length ? 's-done' : ''), stage('Data input', K.length + ' keywords', K.length ? 's-done' : ''), stage('Processing', 'Find opportunities', K.length ? 's-done' : ''), stage('Validation', 'Only real Search Console rows', K.length ? 's-done' : ''), stage('Action', 'Update SEO Keywords sheet', gscLog && gscLog.result === 'Failed' ? 's-fail' : K.length ? 's-done' : ''), stage('Output', 'Weekly report', K.length ? 's-run' : '')]},
+    {name: 'Amazon listing preparation', go: 'amazon', status: !A.length ? 'Not Started' : amzBlocked ? 'Needs Review' : amzReady === A.length ? 'Approved' : 'In Progress', steps: [stage('Trigger', 'Product chosen for Amazon', A.length ? 's-done' : ''), stage('Data input', 'Jewellery attributes', A.length ? 's-done' : ''), stage('Processing', 'Title, bullets, search terms', A.length ? 's-done' : ''), stage('Validation', amzBlocked + ' blocked on GTIN', amzBlocked ? 's-fail' : A.length ? 's-done' : ''), stage('Action', 'Team review', amzReady ? 's-run' : ''), stage('Output', 'Excel file for Seller Central', amzReady ? 's-run' : '')]},
+    {name: 'Backlink research & checks', go: 'backlinks', status: !B.length ? 'Not Started' : 'In Progress', steps: [stage('Trigger', 'Daily target 8-10', B.length ? 's-done' : ''), stage('Data input', blMonth + ' added this month', blMonth ? 's-run' : ''), stage('Processing', 'Relevance score', B.length ? 's-done' : ''), stage('Validation', 'Spam and duplicate filter', B.length ? 's-done' : ''), stage('Action', 'Outreach', B.some(b => /contact|submit/i.test(b.status)) ? 's-run' : ''), stage('Output', blLive + ' verified live', blLive ? 's-done' : '')]},
+    {name: 'Instagram content calendar', go: 'social', status: !S.length ? 'Not Started' : S.some(s => s.status === 'Drafted') ? 'Needs Review' : 'In Progress', steps: [stage('Trigger', 'Monthly plan', S.length ? 's-done' : ''), stage('Data input', 'Products + festivals', S.length ? 's-done' : ''), stage('Processing', 'Hooks, captions, hashtags', S.length ? 's-done' : ''), stage('Validation', 'Team approval', S.some(s => s.status === 'Drafted') ? 's-review' : ''), stage('Action', 'Schedule in Meta Business Suite', S.some(s => s.status === 'Approved') ? 's-run' : ''), stage('Output', sMonth.filter(s => /published|completed/i.test(s.status)).length + ' published this month', '')]},
+    {name: 'Product image production', go: 'images', status: !P.length ? 'Not Started' : imgDone === P.length ? 'Completed' : 'In Progress', steps: [stage('Trigger', 'New product', P.length ? 's-done' : ''), stage('Data input', 'Original photo', P.some(p => p.imgOriginal) ? 's-done' : ''), stage('Processing', 'White, lifestyle, packaging', P.some(p => p.imgWhite && p.imgWhite !== 'Not Started') ? 's-run' : ''), stage('Validation', 'Design unchanged check', P.some(p => p.imgWhite === 'Needs Review') ? 's-review' : ''), stage('Action', 'Upload to Shopify / Amazon', ''), stage('Output', imgDone + ' with white image done', imgDone ? 's-done' : '')]},
+    {name: 'Orders & revenue report', go: 'analytics', status: O.length ? 'Completed' : 'Not Started', steps: [stage('Trigger', 'Weekly export', O.length ? 's-done' : ''), stage('Data input', O.length + ' orders', O.length ? 's-done' : ''), stage('Processing', 'Totals, best sellers', O.length ? 's-done' : ''), stage('Validation', 'No customer details kept', O.length ? 's-done' : ''), stage('Action', 'Update Orders sheet', O.length ? 's-done' : ''), stage('Output', 'Weekly & monthly report', O.length ? 's-done' : '')]},
+    {name: 'Backup & Google Sheets sync', go: 'data', status: failedSync ? 'Failed' : META.lastSync || META.lastBackup ? 'Completed' : 'Not Started', steps: [stage('Trigger', 'Button or each change', 's-done'), stage('Data input', 'All tables', 's-done'), stage('Processing', 'Check IDs and duplicates', 's-done'), stage('Validation', failedSync ? 'Last write failed' : 'Rows accepted', failedSync ? 's-fail' : 's-done'), stage('Action', Backend.mode() === 'local' ? 'Saved in this browser' : 'Written to Sheets', Backend.mode() === 'local' ? 's-review' : 's-done'), stage('Output', META.lastBackup ? 'Backup ' + META.lastBackup : 'No backup yet', META.lastBackup ? 's-done' : 's-review')]}
+  ];
+}
+function flowHTML(w) { return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="margin:0">${esc(w.name)}</h3><span>${statusPill(w.status)} <a href="#${w.go}" class="btn sm ghost">Open</a></span></div><div class="flow">${w.steps.map((s, i) => `${i ? '<span class="arrow" aria-hidden="true">→</span>' : ''}<div class="step ${s.s}"><b>${esc(s.label)}</b>${esc(s.txt)}</div>`).join('')}</div></div>`; }
+
+/* ================= VIEWS ================= */
+const V = {};
+V.home = () => {
+  const P = DB.products, K = DB.keywords, A = DB.amazon, B = DB.backlinks, S = DB.social, O = DB.orders;
+  const seoBad = P.filter(p => seoCheck(p).some(i => i[0] === 'bad')).length;
+  const clicks = K.reduce((a, r) => a + (+r.clicks || 0), 0), impr = K.reduce((a, r) => a + (+r.impressions || 0), 0);
+  const monthKey = today().slice(0, 7); const blMonth = B.filter(b => (b.added || '').startsWith(monthKey)).length;
+  const rev = O.filter(o => o.cancelled !== 'Yes').reduce((a, o) => a + (+o.total || 0), 0);
+  const tasks = DB.tasks; const wf = workflows();
+  const counts = s => wf.filter(w => w.status === s).length;
+  return `<div class="hero"><div><h1>${P.length ? fmt(seoBad) + ' of ' + fmt(P.length) + ' products need SEO fixes' : 'Start by loading your products'}</h1><p class="note" style="font-size:15px;margin-top:10px">${P.length ? `Search Console shows ${fmt(impr)} impressions and ${fmt(clicks)} clicks for the search queries loaded here. ${K.filter(k => k.position > 10 && k.position <= 20).length} keywords sit on page two, the quickest wins.` : 'Import your Shopify product export on the Data & sync page.'} ${META.seeded ? 'Numbers come from the snapshot taken on ' + esc(META.seeded) + ' and from files you import.' : ''}</p><div class="tools" style="margin-top:14px"><a class="btn gold" href="#seo-content">Fix product SEO</a><a class="btn" href="#search">See keyword wins</a><a class="btn" href="#amazon">Amazon listings</a></div></div>
+  <div class="grid g4" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['Active workflows', counts('In Progress') + counts('Needs Review')], ['Needs review', counts('Needs Review')], ['Completed', counts('Completed') + counts('Approved')], ['Failed', counts('Failed')]].map(([l, v]) => `<div class="card kpi"><small>${l}</small><b class="${l === 'Failed' && v ? 'bad' : ''}">${v}</b><span>of ${wf.length} workflows</span></div>`).join('')}</div></div>
+  <div class="grid g4">
+   <div class="card kpi"><small>Products</small><b>${fmt(P.length)}</b><span>${P.filter(p => p.invStatus === 'Out of stock').length} out of stock</span></div>
+   <div class="card kpi"><small>Organic clicks (loaded queries)</small><b>${fmt(clicks)}</b><span>${fmt(impr)} impressions</span></div>
+   <div class="card kpi"><small>Amazon listings ready</small><b>${A.filter(r => /ready|approved|uploaded/i.test(r.status)).length}/${A.length}</b><span>${A.filter(r => /GTIN/.test(r.status)).length} blocked on GTIN</span></div>
+   <div class="card kpi"><small>Backlinks this month</small><b>${blMonth}/150</b>${progress(blMonth, 150)}</div>
+   <div class="card kpi"><small>Posts this month</small><b>${S.filter(s => (s.date || '').startsWith(monthKey)).length}</b><span>${S.filter(s => s.status === 'Drafted').length} waiting for approval</span></div>
+   <div class="card kpi"><small>Revenue (imported orders)</small><b>${O.length ? rs(rev) : '—'}</b><span>${O.length ? O.length + ' orders' : 'Import a Shopify orders export'}</span></div>
+  </div>
+  <h2 style="margin:28px 0 12px">Workflows</h2><p class="note" style="margin-top:-6px">Each one runs Trigger → Data input → Processing → Validation → Action → Output. Gold is running, green is done, amber needs review, red failed.</p><div class="grid g2">${wf.map(flowHTML).join('')}</div>
+  <h2 style="margin:28px 0 12px">Tasks</h2><div class="tools"><button class="btn gold" data-act="addTask">Add task</button><span class="note">${tasks.length} tasks. Move a card with its arrows.</span></div>
+  <div class="kanban">${STATUSES.map(s => `<div class="col"><h4>${s} (${tasks.filter(t => (t.status || 'Not Started') === s).length})</h4>${tasks.filter(t => (t.status || 'Not Started') === s).map(t => `<div class="tcard"><div>${esc(t.title)}</div><div class="small note">${esc(t.module || '')}${t.priority ? ' · ' + esc(t.priority) : ''}${t.due ? ' · due ' + esc(t.due) : ''}</div><div style="display:flex;gap:4px;margin-top:6px"><button class="btn sm" data-move="${esc(t.id)}" data-dir="-1" aria-label="Move back">←</button><button class="btn sm" data-move="${esc(t.id)}" data-dir="1" aria-label="Move forward">→</button><button class="btn sm ghost" data-edit="tasks" data-id="${esc(t.id)}">Edit</button></div></div>`).join('')}</div>`).join('')}</div>
+  <h2 style="margin:28px 0 12px">Module progress</h2><div class="grid g3">${moduleProgress().map(([n, a, b, href]) => `<a class="card" href="#${href}" style="text-decoration:none;color:inherit"><div style="display:flex;justify-content:space-between"><b>${n}</b><span class="note">${a}/${b}</span></div>${progress(a, b)}</a>`).join('')}</div>
+  <h2 style="margin:28px 0 12px">Recent activity</h2>${table([['time', 'Time'], ['action', 'Action'], ['detail', 'Detail'], ['result', 'Result', r => statusPill(r.result)]], DB.logs.slice(0, 8))}`;
+};
+function moduleProgress() {
+  const P = DB.products;
+  return [['Product SEO approved', P.filter(p => ['Approved', 'Completed'].includes(p.contentStatus)).length, P.length, 'seo-content'], ['Products with meta description', P.filter(p => p.metaDesc).length, P.length, 'shopify'], ['Products with alt text', P.filter(p => p.altText).length, P.length, 'shopify'], ['Amazon rows ready', DB.amazon.filter(r => /ready|approved|uploaded/i.test(r.status)).length, DB.amazon.length, 'amazon'], ['White background images', P.filter(p => p.imgWhite === 'Completed').length, P.length, 'images'], ['Tasks completed', DB.tasks.filter(t => t.status === 'Completed').length, DB.tasks.length, 'home']];
+}
+V.audit = () => !AUDIT.length ? '<div class="head"><div><h1>Existing work audit</h1><p>Not included in the public version. Open your private Google link or the Claude artifact to see it.</p></div></div>' : `<div class="head"><div><h1>Existing work audit</h1><p>What I could see on 15 Dec 2026: saved notes from five of your Claude projects, your Google Drive files, the Shopify store and Search Console (through Windsor.ai). The files stored inside each Claude project are not visible to me. Share them and I'll add anything missing.</p></div></div>
+ <div class="grid g4" style="margin-bottom:16px"><div class="card kpi"><small>Shopify active products</small><b>461</b></div><div class="card kpi"><small>Products already optimised (sheet)</small><b>≈256</b></div><div class="card kpi"><small>Amazon template rows</small><b>282</b><span>31 in upload file</span></div><div class="card kpi"><small>Search queries (28 days)</small><b>475</b></div></div>
+ ${table([['name', 'Project', r => `<b>${esc(r.name)}</b><div class="small note">${esc(r.where)}</div>`], ['done', 'Completed'], ['pending', 'Pending'], ['data', 'Data available'], ['reuse', 'Reuse'], ['automate', 'Automate'], ['avoid', 'Do not duplicate']], AUDIT)}`;
+
+V.shopify = () => {
+  const P = DB.products; const q = (STATE.q || '').toLowerCase(); const fc = STATE.cat || '';
+  const list = P.filter(p => (!q || (p.name + ' ' + p.id + ' ' + p.category).toLowerCase().includes(q)) && (!fc || p.category === fc));
+  const iss = P.map(p => [p, seoCheck(p)]);
+  const cnt = re => iss.filter(([, i]) => i.some(x => re.test(x[1]))).length;
+  const tab = STATE.shopTab || 'catalogue';
+  const tabs = [['catalogue', 'Catalogue'], ['checklists', 'Page checklists'], ['links', 'Links tracker'], ['campaigns', 'Campaign planner']];
+  let body = '';
+  if (tab === 'catalogue') body = `<div class="grid g4" style="margin-bottom:14px">${[['No meta title', cnt(/No meta title/)], ['No meta description', cnt(/No meta description/)], ['Generic meta description', cnt(/Generic template/)], ['No alt text', cnt(/alt text/)], ['Uses "gold plated"', cnt(/gold plated/)], ['No SKU', cnt(/No SKU/)], ['Out of stock', P.filter(p => p.invStatus === 'Out of stock').length], ['Fewer than 3 photos', cnt(/photo/)]].map(([l, v]) => `<div class="card kpi"><small>${l}</small><b class="${v ? 'warn' : 'ok'}">${v}</b></div>`).join('')}</div>
+   <div class="tools"><input type="text" id="q" placeholder="Search products" value="${esc(STATE.q || '')}" aria-label="Search products"><select id="catF" aria-label="Filter by category"><option value="">All categories</option>${[...new Set(P.map(p => p.category))].sort().map(c => `<option ${c === fc ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><button class="btn gold" data-act="addProduct">Add product</button><button class="btn" data-act="importProducts">Import Shopify CSV</button><button class="btn" data-act="exportProducts">Export products CSV</button><button class="btn" data-act="exportShopifySeo">Export Shopify SEO review file</button></div>
+   <p class="note">Showing ${list.length} of ${P.length}. Nothing here changes Shopify. The review file uses Shopify's import columns so you can check it, then import it yourself.</p>
+   ${table([['name', 'Product', r => `<b>${esc(r.name)}</b><div class="small note">${esc(r.id)}</div>`], ['category', 'Category'], ['price', 'Price', r => rs(r.price)], ['stock', 'Stock', r => statusPill(r.invStatus || '—')], ['seo', 'SEO checks', r => { const i = seoCheck(r); const b = i.filter(x => x[0] === 'bad').length, w = i.filter(x => x[0] === 'warn').length; return b ? pill(b + ' to fix', 'bad') : w ? pill(w + ' to improve', 'warn') : pill('Good', 'ok'); }], ['a', '', r => `<button class="btn sm" data-edit="products" data-id="${esc(r.id)}">Edit</button> <a class="btn sm ghost" href="#seo-content" data-pick="${esc(r.id)}">Write SEO</a>`]], list.slice(0, 300))}`;
+  if (tab === 'checklists') body = `<div class="grid g2">${CHECKLISTS.shopify.map(([title, items]) => checklist('shop-' + title, title, items)).join('')}</div>`;
+  if (tab === 'links') body = `<div class="tools"><button class="btn gold" data-act="addLink">Add link</button><button class="btn" data-act="checkLinks">${ENV === 'sheets' ? 'Check all URLs now' : 'Check URLs (live dashboard only)'}</button></div><p class="note">Record internal links you plan or add, and broken URLs you find (for example from Search Console's 404 report). In the live Google Sheets dashboard, "Check all URLs" asks each URL for its real status code.</p>${table([['fromUrl', 'From'], ['toUrl', 'To / URL'], ['anchor', 'Anchor'], ['kind', 'Kind'], ['httpStatus', 'HTTP'], ['status', 'Status', r => statusPill(r.status)], ['checked', 'Checked'], ['a', '', r => `<button class="btn sm" data-edit="links" data-id="${esc(r.id)}">Edit</button>`]], DB.links, {empty: 'No links recorded yet.'})}`;
+  if (tab === 'campaigns') body = `<div class="tools"><button class="btn gold" data-act="addCampaign">Plan a campaign</button></div><p class="note">Plan discounts and promotions here. Create the actual discount in Shopify admin yourself.</p>${table([['name', 'Campaign'], ['type', 'Type'], ['code', 'Code'], ['offer', 'Offer'], ['start', 'Start'], ['end', 'End'], ['channel', 'Channel'], ['status', 'Status', r => statusPill(r.status)], ['result', 'Result'], ['a', '', r => `<button class="btn sm" data-edit="campaigns" data-id="${esc(r.id)}">Edit</button>`]], DB.campaigns)}<h3 style="margin-top:20px">Ideas that suit jewellery</h3><ul class="note"><li>Bridesmaid bundle: 3 or more matching earrings at a set price</li><li>Buy earrings, get a matching bracelet at a lower price</li><li>Festive gift box with a free Glamnaari pouch</li><li>Free shipping above a basket value a little higher than your average order value</li></ul>`;
+  return `<div class="head"><div><h1>Shopify growth</h1><p>Your catalogue with jewellery attributes, SEO checks, page checklists, links and campaigns.</p></div></div><div class="tabs">${tabs.map(([k, l]) => `<button data-tab="shopTab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`;
+};
+const CHECKLISTS = {
+ shopify: [
+  ['Product page SEO', ['Product name kept as it is, category keyword added once', 'Product title within 70 characters', 'Meta title within 65 characters', 'Meta description within 130 characters, unique per product', 'Description 200-300 words with Specifications, Styling Tips, Care', 'Every image has alt text', 'At least 3 photos: white background, on-ear or worn, detail', 'Material, stone, colour, size and weight stated', 'Product is in the right collections', 'Links to a related collection and a blog post']],
+  ['Collection pages', ['Unique heading with the main keyword (for example "Party Wear Earrings")', '100-200 words of intro text above or below products', 'Meta title and description written for the collection', 'Filters for colour, price and occasion (Shopify Search & Discovery app, free)', 'Best sellers sorted first', 'FAQ block answering common searches (for example "What is AD jewellery?")', 'Links to 2-3 related collections']],
+  ['Homepage and landing pages', ['Clear offer above the fold (what you sell, price range, shipping)', 'Best sellers and new arrivals visible without scrolling far', 'Trust strip: secure payment, COD if offered, easy returns, delivery time', 'Real customer reviews shown', 'Fast on mobile (check PageSpeed Insights)', 'One main button per section', 'Brand story link in the header (already in your menu)']],
+  ['Conversion basics', ['Price and MRP shown clearly', 'Delivery time and shipping cost on the product page', 'Return or exchange policy linked near the Add to cart button', 'Size, weight and photos that show real scale', 'WhatsApp or chat help visible', 'Reviews on product pages', 'Cross-sell block: matching set or bracelet']]
+ ],
+ sales: [
+  ['Trust building', ['Real photos of the product being worn', 'Customer reviews with photos', 'Secure payment badges near checkout', 'Contact details visible (email shown in footer and contact page)', 'Instagram feed or UGC on the homepage', 'Clear "anti-tarnish" explanation with care tips']],
+  ['Shipping information', ['Delivery time by region on product page', 'Free shipping threshold stated', 'COD availability and any COD fee stated', 'Tracking link sent after dispatch', 'Packaging (Glamnaari pouch) shown in photos']],
+  ['Return policy', ['Return or exchange window stated in days', 'Damaged-on-arrival process explained (unboxing video, if required)', 'Refund timeline stated', 'Policy linked from product page, cart and footer', 'Hygiene rule for earrings explained politely, if exchanges are limited']]
+ ],
+ seo: [['Technical SEO', ['Sitemap submitted in Search Console', 'No important pages blocked from indexing', 'Product pages have Product structured data (check Rich Results Test)', 'One H1 per page', 'Images compressed and under 300 KB where possible', 'Broken links fixed or redirected', 'Mobile speed checked in PageSpeed Insights', 'Canonical tags correct on variant and collection URLs', 'Bing Webmaster Tools verified (already connected)', 'Old URLs from the revamp redirected']]]
+};
+function checklist(key, title, items) { const st = (META.checks || {})[key] || []; return `<div class="card"><h3>${esc(title)}</h3><p class="note">${st.filter(Boolean).length} of ${items.length} done</p>${progress(st.filter(Boolean).length, items.length)}<ul class="check" style="margin-top:10px">${items.map((it, i) => `<li><input type="checkbox" id="${esc(key)}-${i}" data-check="${esc(key)}" data-i="${i}" ${st[i] ? 'checked' : ''}><label for="${esc(key)}-${i}" style="margin:0;color:var(--ink);font-size:14px">${esc(it)}</label></li>`).join('')}</ul></div>`; }
+
+V['seo-content'] = () => {
+  const P = DB.products; const id = STATE.pick || (P[0] && P[0].id); const p = P.find(x => x.id === id);
+  const queue = P.filter(x => x.contentStatus === 'Needs Review');
+  const gen = STATE.gen && STATE.gen.id === id ? STATE.gen : null;
+  const fieldIn = ['name', 'category', 'material', 'stone', 'colour', 'design', 'weight', 'dimensions', 'closure', 'quantity', 'care', 'occasion', 'audience', 'keywords'];
+  const lenInfo = (v, max) => `<span class="${(v || '').length > max ? 'bad' : 'ok'} small">${(v || '').length}/${max}</span>`;
+  return `<div class="head"><div><h1>Product SEO writer</h1><p>Fill in the jewellery facts, generate a draft that follows the Glamnaari rules, check it, then approve. Drafts are built from templates and your facts; for richer writing, copy the ready-made prompt into Claude.</p></div></div>
+  <div class="grid g2"><div class="card"><h3>1. Product facts</h3><label for="pickP">Product</label><select id="pickP">${P.map(x => `<option value="${esc(x.id)}" ${x.id === id ? 'selected' : ''}>${esc(x.name)} (${esc(x.id)})</option>`).join('')}</select>
+  ${p ? `<form id="factForm" class="form" style="margin-top:8px">${fieldIn.map(k => { const l = SCHEMA.products.fields.find(f => f[0] === k)[1]; return `<div style="${k === 'care' ? 'grid-column:1/-1' : ''}"><label for="ff_${k}">${l}</label>${k === 'category' ? `<select id="ff_${k}" name="${k}">${CATEGORIES.map(c => `<option ${c === p[k] ? 'selected' : ''}>${c}</option>`).join('')}</select>` : `<input id="ff_${k}" name="${k}" type="${k === 'weight' ? 'number' : 'text'}" step="any" value="${esc(p[k] ?? '')}" ${k === 'name' ? 'title="Keep the existing name"' : ''}>`}</div>`; }).join('')}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" type="submit">Generate draft</button><button class="btn" type="button" id="copyPrompt">Copy prompt for Claude</button></div></form>` : '<p class="note">Add products first.</p>'}</div>
+  <div class="card"><h3>2. Draft and checks</h3>${gen ? `<label>SEO product title ${lenInfo(gen.seoTitle, 70)}</label><input id="g_seoTitle" type="text" value="${esc(gen.seoTitle)}"><label>Meta title ${lenInfo(gen.metaTitle, 65)}</label><input id="g_metaTitle" type="text" value="${esc(gen.metaTitle)}"><label>Meta description ${lenInfo(gen.metaDesc, 130)}</label><textarea id="g_metaDesc" style="min-height:60px">${esc(gen.metaDesc)}</textarea><label>Description <span class="small">${words(gen.description).length} words</span></label><textarea id="g_description" style="min-height:280px">${esc(gen.description)}</textarea><label>Image alt text</label><input id="g_altText" type="text" value="${esc(gen.altText)}"><label>Suggested internal links</label><ul class="small">${gen.links.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+   <div id="genChecks">${checksHTML(Object.assign({}, p, gen))}</div><div class="tools" style="margin-top:10px"><button class="btn gold" id="saveGen">Save as Needs Review</button><button class="btn" id="recheck">Re-check my edits</button></div>` : p ? `<p class="note">Current live content for <b>${esc(p.name)}</b>:</p><p><b>Title:</b> ${esc(p.seoTitle || '—')}<br><b>Meta title:</b> ${esc(p.metaTitle || '—')}<br><b>Meta description:</b> ${esc(p.metaDesc || '—')}</p>${checksHTML(p)}` : ''}</div></div>
+  <h2 style="margin:26px 0 10px">Review queue (${queue.length})</h2><div class="tools"><button class="btn" data-act="bulkDraft">Draft all products with blocking issues</button><button class="btn" data-act="exportShopifySeo">Export approved for Shopify</button></div>
+  ${table([['name', 'Product'], ['seoTitle', 'New title'], ['metaDesc', 'Meta description'], ['c', 'Checks', r => { const i = seoCheck(r).filter(x => x[0] !== 'info'); return i.length ? pill(i.length + ' notes', 'warn') : pill('Passes', 'ok'); }], ['a', '', r => `<button class="btn sm gold" data-approve="${esc(r.id)}">Approve</button> <button class="btn sm" data-pick2="${esc(r.id)}">Open</button>`]], queue, {empty: 'Nothing waiting. Generate a draft and save it to start a review.'})}`;
+};
+function checksHTML(p) { const i = seoCheck(p); return i.length ? `<ul class="small" style="padding-left:18px">${i.map(([k, t]) => `<li class="${k === 'info' ? 'note' : k}">${esc(t)}</li>`).join('')}</ul>` : '<p class="ok small">All Glamnaari rules pass.</p>'; }
+
+V.search = () => {
+  const K = DB.keywords; const tab = STATE.seoTab || 'opps';
+  const opp = {
+    lowCtr: K.filter(k => k.impressions >= 20 && (k.ctr === '' ? 0 : k.ctr) < 2 && k.position !== '' && k.position <= 10),
+    page2: K.filter(k => k.position > 10 && k.position <= 20 && k.impressions >= 3),
+    improving: K.filter(k => k.prevPosition !== '' && k.position !== '' && k.prevPosition - k.position >= 1),
+    declining: DB.seoPages.filter(p => p.prevClicks !== '' && p.prevClicks > 0 && p.clicks < p.prevClicks * 0.8),
+    content: DB.seoPages.filter(p => (p.impressions >= 30 && p.position > 10) || (p.impressions >= 50 && p.ctr < 1)).concat(K.filter(k => k.impressions >= 30 && k.position > 20))
+  };
+  const tabs = [['opps', 'Keyword opportunities'], ['tracked', 'Tracked keywords'], ['all', 'All keywords'], ['pages', 'Pages'], ['tech', 'Technical & indexing'], ['report', 'Weekly report']];
+  const kwCols = [['keyword', 'Keyword'], ['group', 'Group'], ['clicks', 'Clicks', r => fmt(r.clicks)], ['impressions', 'Impr.', r => fmt(r.impressions)], ['ctr', 'CTR', r => r.ctr === '' ? '—' : fmt(r.ctr, 1) + '%'], ['position', 'Position', r => r.position === '' ? '—' : fmt(r.position, 1)], ['prevPosition', 'Change', r => r.prevPosition === '' || r.position === '' ? '—' : (r.prevPosition - r.position >= 0 ? '<span class="ok">▲ ' : '<span class="bad">▼ ') + fmt(Math.abs(r.prevPosition - r.position), 1) + '</span>']];
+  let body = '';
+  if (tab === 'opps') body = `<div class="grid g2">${[['High impressions, low CTR', 'Ranking on page one but rarely clicked: rewrite the title and meta description.', opp.lowCtr], ['Page two keywords', 'Positions 11-20: add content and internal links to push them onto page one.', opp.page2], ['Improving positions', 'Moving up since the last import.', opp.improving], ['Big searches far away', '30+ impressions but position beyond 20: build a page that answers them.', opp.content.filter(x => x.keyword)]].map(([t, d, l]) => `<div class="card"><h3>${t} (${l.length})</h3><p class="note">${d}</p>${l.length ? bars(l.sort((a, b) => b.impressions - a.impressions).slice(0, 8).map(k => [k.keyword + ' · pos ' + fmt(k.position, 1), k.impressions]), v => fmt(v) + ' impr') : '<p class="note">None in the current data.</p>'}</div>`).join('')}
+   <div class="card"><h3>Pages with declining clicks (${opp.declining.length})</h3><p class="note">Needs at least two page imports to compare.</p>${table([['url', 'Page'], ['prevClicks', 'Before'], ['clicks', 'Now']], opp.declining, {empty: 'No comparison yet.'})}</div><div class="card"><h3>Pages that need better content (${opp.content.filter(x => x.url).length})</h3>${table([['url', 'Page'], ['impressions', 'Impr.'], ['position', 'Pos.', r => fmt(r.position, 1)]], opp.content.filter(x => x.url), {empty: 'Import a Search Console Pages export to see this.'})}</div></div>`;
+  if (tab === 'tracked') body = `<p class="note">Your 8 priority keywords. A dash means Search Console recorded no impressions for it in the data you loaded; nothing is estimated.</p>${table(kwCols, K.filter(k => k.tracked === 'Yes'))}<div class="tools" style="margin-top:10px"><button class="btn" data-act="addKeyword">Track another keyword</button></div>`;
+  if (tab === 'all') body = `<div class="tools"><button class="btn gold" data-act="importGsc">Import Search Console CSV</button><button class="btn" data-act="exportKeywords">Export keywords</button>${ENV === 'sheets' ? '<button class="btn" data-act="pullGsc">Pull from Search Console now</button>' : ''}</div><div class="card" style="margin-bottom:12px"><h3>Impressions by keyword group</h3>${bars(Object.entries(K.reduce((a, k) => (a[k.group || 'Other'] = (a[k.group || 'Other'] || 0) + (+k.impressions || 0), a), {})).sort((a, b) => b[1] - a[1]))}</div>${table(kwCols, K.slice().sort((a, b) => (b.impressions || 0) - (a.impressions || 0)))}`;
+  if (tab === 'pages') { const by = t => DB.seoPages.filter(p => p.pageType === t); body = `<div class="tools"><button class="btn gold" data-act="importGsc">Import Search Console Pages CSV</button></div><div class="grid g3" style="margin-bottom:12px">${['Collection', 'Product', 'Blog'].map(t => `<div class="card kpi"><small>${t} pages</small><b>${by(t).length}</b><span>${fmt(by(t).reduce((a, p) => a + (+p.clicks || 0), 0))} clicks · ${fmt(by(t).reduce((a, p) => a + (+p.impressions || 0), 0))} impr.</span></div>`).join('')}</div>${table([['url', 'Page'], ['pageType', 'Type'], ['clicks', 'Clicks'], ['impressions', 'Impr.'], ['ctr', 'CTR', r => r.ctr === '' ? '—' : fmt(r.ctr, 1) + '%'], ['position', 'Pos.', r => fmt(r.position, 1)], ['issue', 'Issue'], ['a', '', r => `<button class="btn sm" data-edit="seoPages" data-id="${esc(r.id)}">Edit</button>`]], DB.seoPages, {empty: 'In Search Console open Performance → Pages → Export → Download CSV, then import Pages.csv here.'})}`; }
+  if (tab === 'tech') body = `<div class="grid g2">${CHECKLISTS.seo.map(([t, i]) => checklist('seo-' + t, t, i)).join('')}<div class="card"><h3>Indexing issues</h3><p class="note">Add pages that Search Console marks as not indexed (Indexing → Pages) with the reason.</p><button class="btn" data-act="addIssue">Add indexing issue</button>${table([['url', 'Page'], ['issue', 'Issue']], DB.seoPages.filter(p => p.issue), {empty: 'No issues recorded.'})}</div></div>`;
+  if (tab === 'report') body = `<div class="card"><pre class="out" id="repTxt">${esc(weeklyReport())}</pre><div class="tools"><button class="btn gold" data-act="copyReport">Copy report</button><button class="btn" data-act="saveReport">Download report</button>${ENV === 'sheets' ? '<button class="btn" data-act="emailReport">Email it to me now</button>' : ''}</div></div>`;
+  return `<div class="head"><div><h1>Google SEO</h1><p>Real Search Console numbers only. Import the Performance export (Queries.csv and Pages.csv) or, in the live dashboard, pull it automatically every week.</p></div></div><div class="tabs">${tabs.map(([k, l]) => `<button data-tab="seoTab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`;
+};
+function weeklyReport() {
+  const K = DB.keywords; const top = K.slice().sort((a, b) => (b.impressions || 0) - (a.impressions || 0)).slice(0, 5);
+  const p2 = K.filter(k => k.position > 10 && k.position <= 20).sort((a, b) => b.impressions - a.impressions).slice(0, 5);
+  const low = K.filter(k => k.impressions >= 20 && (+k.ctr || 0) < 2 && k.position <= 10).slice(0, 5);
+  return `Glamnaari weekly SEO report (${today()})\n\nTracked queries: ${K.length}\nClicks: ${fmt(K.reduce((a, k) => a + (+k.clicks || 0), 0))}   Impressions: ${fmt(K.reduce((a, k) => a + (+k.impressions || 0), 0))}\n\nTop searches by impressions:\n${top.map(k => `- ${k.keyword}: ${fmt(k.impressions)} impressions, position ${fmt(k.position, 1)}`).join('\n')}\n\nPage-two wins to push:\n${p2.map(k => `- ${k.keyword} (position ${fmt(k.position, 1)})`).join('\n') || '- none'}\n\nSeen but not clicked (fix titles):\n${low.map(k => `- ${k.keyword} (${fmt(k.impressions)} impressions, CTR ${fmt(k.ctr, 1)}%)`).join('\n') || '- none'}\n\nProducts with blocking SEO issues: ${DB.products.filter(p => seoCheck(p).some(i => i[0] === 'bad')).length}\nData source: ${K[0] ? K[0].source + ' ' + K[0].period : 'none loaded'}`;
+}
+
+V.amazon = () => {
+  const A = DB.amazon; const tab = STATE.amzTab || 'listings'; const P = DB.products;
+  const tabs = [['listings', 'Listings'], ['create', 'Create from product'], ['mapping', 'Field mapping'], ['images', 'Image rules']];
+  let body = '';
+  if (tab === 'listings') body = `<div class="grid g4" style="margin-bottom:12px">${['Ready for review', 'Needs Review', 'Blocked: needs GTIN', 'Approved'].map(s => `<div class="card kpi"><small>${s}</small><b>${A.filter(r => r.status === s).length}</b></div>`).join('')}</div><div class="tools"><button class="btn gold" data-act="exportAmazon">Export Excel for review</button><button class="btn" data-act="exportAmazonCsv">Export CSV</button><button class="btn" data-act="importAmazon">Import Amazon template CSV</button><button class="btn" data-act="revalidate">Re-check all</button></div><p class="note">The export keeps your template's attribute keys in row 2 so columns line up with the Amazon Marketplace Sheet. Paste rows into that template; it stays your master file. GTINs are never filled in for you.</p>${table([['id', 'SKU'], ['productType', 'Type'], ['itemName', 'Title', r => esc(clip(r.itemName, 90))], ['price', 'Price', r => rs(r.price)], ['status', 'Status', r => statusPill(r.status)], ['issues', 'Issues', r => `<span class="small">${esc(clip(r.issues, 140))}</span>`], ['a', '', r => `<button class="btn sm" data-edit="amazon" data-id="${esc(r.id)}">Edit</button> <button class="btn sm ghost" data-approveamz="${esc(r.id)}">Approve</button>`]], A, {empty: 'No listings yet. Create them from products or import your Amazon template as CSV.'})}`;
+  if (tab === 'create') body = `<div class="card"><p class="note">Pick products. Titles, bullets in your existing style (DESIGN, MATERIAL AND STONES, COMFORT AND FIT, OCCASIONS, WHAT'S IN THE BOX), search terms and the right product type are drafted from the product facts. Unknown facts show as "To be confirmed" and block approval.</p><div class="tools"><select id="amzCat" aria-label="Category"><option value="">All mapped categories</option>${Object.keys(AMZ_TYPE).map(c => `<option>${c}</option>`).join('')}</select><button class="btn gold" data-act="amzGenSel">Draft listings for ticked products</button></div><div class="tbl"><table><thead><tr><th><input type="checkbox" id="amzAll" aria-label="Tick all"></th><th>Product</th><th>Category</th><th>Amazon type</th><th>Already listed</th></tr></thead><tbody>${P.filter(p => amzGroup(p.category) && (!STATE.amzCat || amzGroup(p.category) === STATE.amzCat)).map(p => `<tr><td><input type="checkbox" class="amzPick" value="${esc(p.id)}" aria-label="Pick ${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${AMZ_TYPE[amzGroup(p.category)]}</td><td>${A.some(a => a.productId === p.id || a.id === p.id) ? 'Yes' : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+  if (tab === 'mapping') body = `<div class="grid g2">${Object.entries(AMZ_TYPE).map(([g, t]) => `<div class="card"><h3>${g} → ${t}</h3><p class="small note">Required: ${AMZ_REQUIRED.base.concat(AMZ_REQUIRED[t] || []).map(k => SCHEMA.amazon.fields.find(f => f[0] === k)?.[1] || k).join(', ')}</p><p class="small">Category-specific columns: ${(AMZ_EXTRA[t] || []).map(c => esc(c[2]) + ' <span class="note">(' + esc(c[3] || 'repeat') + ')</span>').join(', ') || '—'}</p><p class="small note">${g === 'Necklace sets' ? 'A necklace with matching earrings is JEWELRY_SET. A necklace alone is NECKLACE.' : g === 'Mala sets' ? 'A mala with earrings becomes JEWELRY_SET.' : g === 'Gift boxes' ? 'Only boxes that contain jewellery; list every item in Included Components.' : g === 'Pendant sets' ? 'Pendant + chain + earrings.' : ''}</p></div>`).join('')}</div><p class="note" style="margin-top:12px">Fixed values used in every row (from your template): Brand Glamnaari, Manufacturer GlamNaari, Department Womens, Target gender Female, Condition New, Fulfillment by Merchant, HSN 71171190, Country of origin India, Batteries No, Dangerous goods Not Applicable. Browse node: only the Jewelry Sets node already in your sheet is pre-filled; the rest must be chosen in Seller Central.</p>`;
+  if (tab === 'images') body = `<div class="card"><h3>Amazon main image checklist</h3><ul class="check">${['Pure white background (RGB 255, 255, 255)', 'Product fills about 85% of the frame', 'At least 1000 px on the longest side so zoom works; 2000 px is better', 'Only the product: no text, logo, watermark, props or packaging', 'Real product, not an illustration; design, stones and colour unchanged', 'Earrings: show the pair', 'JPEG or PNG, sRGB colour'].map((t, i) => `<li><input type="checkbox" id="ai${i}" data-check="amz-img" data-i="${i}" ${((META.checks || {})['amz-img'] || [])[i] ? 'checked' : ''}><label for="ai${i}" style="margin:0;color:var(--ink)">${t}</label></li>`).join('')}</ul><p class="note">Extra images (2-7) may show the piece worn, size reference, packaging and details.</p></div>`;
+  return `<div class="head"><div><h1>Amazon India</h1><p>Listing preparation for artificial jewellery in your Amazon template format, with checks before anything reaches Seller Central.</p></div></div><div class="tabs">${tabs.map(([k, l]) => `<button data-tab="amzTab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`;
+};
+
+V.backlinks = () => {
+  const B = DB.backlinks; const monthKey = today().slice(0, 7); const m = B.filter(b => (b.added || '').startsWith(monthKey)).length; const d = B.filter(b => b.added === today()).length;
+  const sts = STATUS_BY_TABLE.backlinks; const tab = STATE.blTab || 'list';
+  const FOOT = [['Fashion guest posts (India)', 'fashion blog india "write for us"'], ['Jewellery guest posts', 'jewellery blog "write for us"'], ['Wedding blogs', 'indian wedding blog "submit" OR "contribute"'], ['Bridesmaid style', 'bridesmaid outfit ideas india blog'], ['Gift guides', '"gift guide" jewellery india "submit"'], ['Beauty & lifestyle', 'beauty lifestyle blog india "guest post"'], ['Resource pages', 'jewellery care tips "resources" india'], ['Indian shopping directories', 'online shopping directory india add your store'], ['Women entrepreneurs features', '"women entrepreneurs" india feature small business jewellery']];
+  return `<div class="head"><div><h1>Backlinks</h1><p>Find relevant sites, track outreach and record only links that have been checked on the live page.</p></div></div>
+  <div class="grid g4" style="margin-bottom:12px"><div class="card kpi"><small>This month</small><b>${m}/150</b>${progress(m, 150)}</div><div class="card kpi"><small>Today</small><b>${d}/8-10</b>${progress(d, 9)}</div><div class="card kpi"><small>Verified live</small><b>${B.filter(b => b.status === 'Live (verified)').length}</b></div><div class="card kpi"><small>Follow-ups due</small><b>${B.filter(b => b.followUp && b.followUp <= today() && !/live|reject/i.test(b.status)).length}</b></div></div>
+  <div class="tabs">${[['list', 'Tracker'], ['pipeline', 'Pipeline'], ['research', 'Research helper']].map(([k, l]) => `<button data-tab="blTab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  ${tab === 'list' ? `<div class="tools"><button class="btn gold" data-act="addBacklink">Add opportunity</button><button class="btn" data-act="verifyAll">${ENV === 'sheets' ? 'Verify live links now' : 'Verify live links (live dashboard only)'}</button><button class="btn" data-act="exportBacklinks">Export CSV</button><button class="btn" data-act="importBacklinks">Import CSV</button></div>${table([['domain', 'Domain', r => `<b>${esc(r.domain)}</b><div class="small note">${esc(r.category || '')}</div>`], ['relevance', 'Relevance', r => r.relevance ? '★'.repeat(Math.min(5, +r.relevance)) : '—'], ['linkType', 'Type'], ['status', 'Status', r => statusPill(r.status || 'Researching')], ['liveUrl', 'Live URL', r => r.liveUrl && /^https:\/\//.test(r.liveUrl) ? `<a href="${esc(r.liveUrl)}" target="_blank" rel="noopener">open</a>` : esc(r.liveUrl)], ['verifiedOn', 'Verified'], ['followUp', 'Follow-up'], ['a', '', r => `<button class="btn sm" data-edit="backlinks" data-id="${esc(r.id)}">Edit</button>${r.liveUrl && ENV !== 'sheets' ? ` <button class="btn sm ghost" data-handcheck="${esc(r.id)}">I checked it</button>` : ''}`]], B, {empty: 'No opportunities yet. Use the research helper, then add the good ones.'})}` : ''}
+  ${tab === 'pipeline' ? `<div class="kanban" style="grid-template-columns:repeat(${sts.length},minmax(170px,1fr))">${sts.map(s => `<div class="col"><h4>${s} (${B.filter(b => (b.status || 'Researching') === s).length})</h4>${B.filter(b => (b.status || 'Researching') === s).slice(0, 30).map(b => `<div class="tcard">${esc(b.domain)}<div class="small note">${esc(b.linkType || '')}</div></div>`).join('')}</div>`).join('')}</div>` : ''}
+  ${tab === 'research' ? `<div class="card"><p class="note">Each button opens a Google search in a new tab. Visit the site, judge it by hand (real articles, Indian audience, fashion or wedding topic, no "links for sale"), then add it. Domain authority and traffic are not shown here because there's no free source for them; leave those out rather than guess.</p><div class="grid g3">${FOOT.map(([l, q]) => `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(q)}">${esc(l)}</a>`).join('')}</div><h3 style="margin-top:18px">Quality rules</h3><ul class="note"><li>Relevant to fashion, jewellery, weddings, gifting, beauty or Indian shopping</li><li>Real editorial content and real readers; avoid sites that sell links or publish anything</li><li>One opportunity per domain (the tracker blocks duplicates)</li><li>A link counts as live only after you open the page and see the link (or the live dashboard verifies it)</li></ul></div>` : ''}`;
+};
+
+V.social = () => {
+  const S = DB.social.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')); const tab = STATE.socTab || 'calendar';
+  const month = STATE.month || today().slice(0, 7);
+  const [y, mo] = month.split('-').map(Number); const first = new Date(y, mo - 1, 1); const days = new Date(y, mo, 0).getDate(); const lead = (first.getDay() + 6) % 7;
+  const cells = []; for (let i = 0; i < lead; i++) cells.push(''); for (let dd = 1; dd <= days; dd++) cells.push(dd);
+  const fest = (META.festivals || []).filter(f => (f.date || '').startsWith(month));
+  const fixed = {'01-01': 'New Year', '01-13': 'Lohri', '01-14': 'Makar Sankranti', '01-26': 'Republic Day', '02-14': "Valentine's Day", '03-08': "Women's Day", '08-15': 'Independence Day', '12-25': 'Christmas', '12-31': "New Year's Eve"};
+  return `<div class="head"><div><h1>Instagram</h1><p>Plan the month, generate Hinglish hooks and captions, and move every post through Planned → Drafted → Approved → Published → Completed. Publish through Meta Business Suite (free).</p></div></div>
+  <div class="tabs">${[['calendar', 'Calendar'], ['list', 'All posts'], ['create', 'Idea generator'], ['plan', 'Monthly plan'], ['festivals', 'Festival dates']].map(([k, l]) => `<button data-tab="socTab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  ${tab === 'calendar' ? `<div class="tools"><input type="month" id="monthPick" value="${month}" aria-label="Month" style="width:auto"><button class="btn gold" data-act="addPost">Add post</button><span class="note">${S.filter(s => (s.date || '').startsWith(month)).length} posts this month</span></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="note small" style="text-align:center">${d}</div>`).join('')}${cells.map(dd => { if (!dd) return '<div></div>'; const ds = month + '-' + pad(dd); const posts = S.filter(s => s.date === ds); const fx = fixed[ds.slice(5)] || fest.find(f => f.date === ds)?.name; return `<div class="card" style="padding:6px;min-height:84px"><div class="small"><b>${dd}</b> ${fx ? `<span class="pill p-info">${esc(fx)}</span>` : ''}</div>${posts.map(p => `<button class="btn sm ghost" style="width:100%;text-align:left;margin-top:4px;white-space:normal" data-edit="social" data-id="${esc(p.id)}">${esc(p.format || '')}: ${esc(clip(p.title || p.hook, 34))} ${statusPill(p.status)}</button>`).join('')}</div>`; }).join('')}</div>` : ''}
+  ${tab === 'list' ? `<div class="tools"><button class="btn" data-act="exportSocial">Export CSV</button><button class="btn" data-act="importSocial">Import CSV</button></div>${table([['date', 'Date'], ['format', 'Format'], ['category', 'Category'], ['hook', 'Hook', r => esc(clip(r.hook, 70))], ['product', 'Product'], ['status', 'Status', r => statusPill(r.status)], ['a', '', r => `<button class="btn sm" data-edit="social" data-id="${esc(r.id)}">Edit</button> <button class="btn sm ghost" data-brief="${esc(r.id)}">Brief</button> <button class="btn sm ghost" data-nextstatus="${esc(r.id)}">Next status</button>`]], S)}` : ''}
+  ${tab === 'create' ? `<div class="grid g2"><div class="card"><label for="socCat">Content category</label><select id="socCat">${SOCIAL_CATS.map(c => `<option>${c}</option>`).join('')}</select><label for="socProd">Product (optional)</label><select id="socProd"><option value="">None</option>${DB.products.filter(p => p.invStatus !== 'Out of stock').map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><label for="socFmt">Format</label><select id="socFmt"><option>Reel</option><option>Carousel</option><option>Post</option><option>Story</option></select><div class="tools" style="margin-top:12px"><button class="btn gold" data-act="genIdea">Generate</button><button class="btn" data-act="genIdea">Another option</button></div></div><div class="card" id="ideaOut"><p class="note">Hooks and captions appear here. Hashtags are a starter set; check each one in Instagram search before posting.</p></div></div>` : ''}
+  ${tab === 'plan' ? `<div class="card"><p class="note">Builds a draft month of posts that rotates all 11 content categories and features in-stock products. Every post starts as Planned for the team to review.</p><div class="form"><div><label for="planMonth">Month</label><input type="month" id="planMonth" value="${month}"></div><div><label for="planPer">Posts per week</label><select id="planPer">${[3, 4, 5, 6, 7].map(n => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div><button class="btn gold" style="margin-top:12px" data-act="buildPlan">Build month plan</button></div>` : ''}
+  ${tab === 'festivals' ? `<div class="card"><p class="note">Fixed dates (New Year, Lohri, Makar Sankranti, Republic Day, Valentine's Day, Women's Day, Independence Day, Christmas) are built in. Festivals that move every year (Holi, Raksha Bandhan, Karwa Chauth, Diwali, Eid and others) aren't guessed: add this year's dates here.</p><div class="form"><div><label for="festName">Festival</label><input type="text" id="festName"></div><div><label for="festDate">Date</label><input type="date" id="festDate"></div></div><button class="btn gold" style="margin-top:10px" data-act="addFest">Add festival</button>${table([['date', 'Date'], ['name', 'Festival'], ['a', '', r => `<button class="btn sm danger" data-delfest="${esc(r.date + r.name)}">Remove</button>`]], (META.festivals || []).slice().sort((a, b) => a.date.localeCompare(b.date)))}</div>` : ''}`;
+};
+
+V.images = () => {
+  const P = DB.products; const cols = [['imgWhite', 'White background'], ['imgLifestyle', 'Lifestyle'], ['imgPackaging', 'Packaging'], ['imgMarketplace', 'Marketplace set'], ['imgInstagram', 'Instagram creative']];
+  const FORMATS = [['Pure white Amazon primary image', 'RGB 255 white, product fills ~85%, 2000 px square, no props or text.'], ['Premium studio photography', 'Soft beige or cream backdrop, gentle shadow, macro detail of stones.'], ['On a mannequin', 'Neck or ear mannequin in matte beige; shows true size.'], ['With Glamnaari packaging', 'Piece beside or on the Glamnaari pouch or box; brand name readable.'], ['Lifestyle photography', 'Worn by a model or styled flat-lay with outfit; natural daylight.'], ['Festive and wedding creatives', 'Marigold, diya or lehenga fabric props; warm light.'], ['Instagram square posts', '1080 × 1080 or 1080 × 1350; leave space for text.'], ['Website collection banners', 'Wide 2000 × 700 or as your theme needs; product off-centre, text space on one side.']];
+  const sel = STATE.imgFmt || FORMATS[0][0]; const prod = P.find(p => p.id === STATE.imgProd) || P[0];
+  const prompt = prod ? `Use the uploaded photo of "${prod.name}" as the exact product reference. Create: ${sel}. ${FORMATS.find(f => f[0] === sel)[1]}\nStrict rules: do not change the jewellery design, stones, shape, colour, metal tone, size or the number of components. Do not add or remove any part. Keep the product sharp and realistic. No text or watermark unless asked.` : '';
+  return `<div class="head"><div><h1>Product images</h1><p>Track every image format per product and keep prompts strict so the jewellery never changes.</p></div></div>
+  <div class="grid g2"><div class="card"><h3>Prompt builder</h3><label for="imgProd">Product</label><select id="imgProd">${P.map(p => `<option value="${esc(p.id)}" ${prod && p.id === prod.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><label for="imgFmt">Format</label><select id="imgFmt">${FORMATS.map(f => `<option ${f[0] === sel ? 'selected' : ''}>${f[0]}</option>`).join('')}</select><pre class="out" style="margin-top:10px">${esc(prompt)}</pre><button class="btn gold" data-act="copyImgPrompt">Copy prompt</button></div>
+  <div class="card"><h3>Free ways to make the images</h3><ul class="small"><li><b>GIMP</b> (free desktop app, no limits): white background, resizing to 2000 px, cropping.</li><li><b>Google Gemini app</b>: free image editing with a daily limit; always compare the result with the original piece.</li><li><b>Canva free plan</b>: Instagram squares and banners from templates (background remover is a paid feature).</li><li><b>Phone + white sheet + daylight</b>: often the most accurate Amazon main image.</li></ul><p class="note">Claude in this chat can write prompts and check images you upload, but doesn't generate photos. No tool here offers unlimited free generation.</p></div></div>
+  <h2 style="margin:24px 0 10px">Status per product</h2><p class="note">Click a status to move it forward. Original image comes from Shopify where known.</p>
+  ${table([['name', 'Product'], ['imgOriginal', 'Original'], ...cols.map(([k, l]) => [k, l, r => `<button class="btn sm ghost" data-imgcycle="${esc(r.id)}" data-k="${k}">${statusPill(r[k] || 'Not Started')}</button>`])], P.slice(0, 300))}`;
+};
+
+V.sales = () => {
+  const F = DB.funnel.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))); const tab = STATE.salesTab || 'funnel';
+  const calc = r => ({cr: pct(r.purchases, r.visitors), atc: pct(r.addToCart, r.visitors), co: pct(r.checkout, r.addToCart), ab: r.addToCart ? 100 - pct(r.purchases, r.addToCart) : null, aov: r.revenue != null && r.revenue !== '' && r.purchases ? r.revenue / r.purchases : null});
+  const last = F[F.length - 1];
+  const cross = crossSell();
+  return `<div class="head"><div><h1>Sales & conversion</h1><p>Real funnel numbers only: enter them from Shopify Analytics or GA4, or let the live dashboard pull them from GA4. Empty means not entered, never assumed.</p></div></div>
+  <div class="tabs">${[['funnel', 'Funnel'], ['messages', 'Hinglish messages'], ['checklists', 'Checklists'], ['bundles', 'Bundles & cross-sell'], ['reviews', 'Reviews'], ['campaigns', 'Promotions']].map(([k, l]) => `<button data-tab="salesTab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  ${tab === 'funnel' ? `${last ? `<div class="grid g4" style="margin-bottom:12px">${[['Visitors', fmt(last.visitors)], ['Added to cart', fmt(last.addToCart)], ['Reached checkout', fmt(last.checkout)], ['Purchases', fmt(last.purchases)], ['Conversion rate', calc(last).cr == null ? '—' : fmt(calc(last).cr, 2) + '%'], ['Cart abandonment', calc(last).ab == null ? '—' : fmt(calc(last).ab, 1) + '%'], ['Average order value', rs(calc(last).aov)], ['Revenue', last.revenue === '' ? '—' : rs(last.revenue)]].map(([l, v]) => `<div class="card kpi"><small>${l} · ${esc(last.id)}</small><b>${v}</b></div>`).join('')}</div><div class="card" style="margin-bottom:12px"><h3>Funnel for ${esc(last.id)}</h3>${bars([['Visitors', +last.visitors || 0], ['Added to cart', +last.addToCart || 0], ['Reached checkout', +last.checkout || 0], ['Purchased', +last.purchases || 0]])}</div>` : ''}<div class="tools"><button class="btn gold" data-act="addFunnel">Add period</button>${ENV === 'sheets' ? '<button class="btn" data-act="pullGa4">Pull from GA4 now</button>' : ''}<button class="btn" data-act="exportFunnel">Export CSV</button></div>${table([['id', 'Period'], ['visitors', 'Visitors'], ['addToCart', 'Add to cart'], ['checkout', 'Checkout'], ['purchases', 'Purchases'], ['cr', 'Conv. rate', r => calc(r).cr == null ? '—' : fmt(calc(r).cr, 2) + '%'], ['aov', 'AOV', r => rs(calc(r).aov)], ['revenue', 'Revenue', r => r.revenue === '' ? '—' : rs(r.revenue)], ['source', 'Source'], ['a', '', r => `<button class="btn sm" data-edit="funnel" data-id="${esc(r.id)}">Edit</button>`]], F, {empty: 'No funnel data yet. In Shopify open Analytics → Reports → "Conversion over time" (or GA4 → Monetisation → Checkout journey) and enter one row per week or month.'})}` : ''}
+  ${tab === 'messages' ? `<div class="card"><div class="form"><div><label for="mProd">Product</label><input type="text" id="mProd" value="${esc(DB.products[0]?.name || '')}"></div><div><label for="mCode">Discount code</label><input type="text" id="mCode" value="WELCOME100"></div><div><label for="mLink">Link</label><input type="text" id="mLink" value="glamnaari.com"></div><div><label for="mPrice">Price for festive nudge</label><input type="text" id="mPrice" value="999"></div></div><button class="btn" style="margin-top:10px" data-act="fillMsgs">Fill in my details</button></div><div class="grid g2" style="margin-top:12px" id="msgList">${msgCards()}</div><p class="note">Use these in Shopify Email, Brevo or WhatsApp Business. Send only to customers who agreed to hear from you.</p>` : ''}
+  ${tab === 'checklists' ? `<div class="grid g2">${CHECKLISTS.sales.concat([CHECKLISTS.shopify[3]]).map(([t, i]) => checklist('sales-' + t, t, i)).join('')}</div>` : ''}
+  ${tab === 'bundles' ? `<div class="card"><h3>Bundle ideas from your catalogue</h3><p class="note">Matched by colour words in product names and by category. ${DB.orders.length ? 'Products bought together come from your imported orders.' : 'Import orders to see real bought-together pairs.'}</p>${table([['a', 'Pair'], ['b', 'With'], ['why', 'Why']], cross, {empty: 'Add more products with colours to get suggestions.'})}</div>` : ''}
+  ${tab === 'reviews' ? `<div class="tools"><button class="btn gold" data-act="addReview">Add review</button><button class="btn" data-act="importReviews">Import reviews CSV</button></div>${reviewSummary()}` : ''}
+  ${tab === 'campaigns' ? `<div class="tools"><button class="btn gold" data-act="addCampaign">Add promotion</button></div>${table([['name', 'Campaign'], ['code', 'Code'], ['offer', 'Offer'], ['start', 'Start'], ['end', 'End'], ['status', 'Status', r => statusPill(r.status)], ['result', 'Result'], ['a', '', r => `<button class="btn sm" data-edit="campaigns" data-id="${esc(r.id)}">Edit</button>`]], DB.campaigns)}` : ''}`;
+};
+function msgCards() { const v = STATE.msgVals || {}; return MESSAGES.map(([t, m], i) => { const txt = m.replace('{product}', v.product || '{product}').replace('{code}', v.code || '{code}').replace('{link}', v.link || '{link}').replace('{price}', v.price || '{price}'); return `<div class="card"><b>${esc(t)}</b><p style="margin:8px 0">${esc(txt)}</p><button class="btn sm" data-copymsg="${i}">Copy</button></div>`; }).join(''); }
+function crossSell() {
+  const P = DB.products.filter(p => p.invStatus !== 'Out of stock'); const out = [];
+  const colours = ['ruby', 'red', 'emerald', 'green', 'blue', 'teal', 'pink', 'rose', 'lilac', 'lavender', 'amethyst', 'purple', 'ivory', 'white', 'pearl', 'gold', 'black', 'maroon', 'magenta', 'amber'];
+  const col = p => colours.find(c => (p.name + ' ' + (p.colour || '')).toLowerCase().includes(c));
+  const ear = P.filter(p => isEar(p.category)), sets = P.filter(p => /pendant|necklace|choker|mala/i.test(p.category)), br = P.filter(p => /bracelet/i.test(p.category));
+  ear.forEach(e => { const c = col(e); if (!c) return; const s = sets.find(x => col(x) === c); if (s) out.push({a: e.name, b: s.name, why: 'Same colour (' + c + '): sell as a festive look'}); });
+  if (br.length) ear.filter(e => /stud/i.test(e.category)).slice(0, 5).forEach((e, i) => out.push({a: e.name, b: br[i % br.length].name, why: 'Everyday studs + anti-tarnish bracelet: daily wear combo'}));
+  const pairs = {}; DB.orders.forEach(o => { const items = (o.lines || '').split(';').map(s => s.replace(/\s+x\d+$/, '').trim()).filter(Boolean); for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) { const k = [items[i], items[j]].sort().join(' || '); pairs[k] = (pairs[k] || 0) + 1; } });
+  Object.entries(pairs).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([k, n]) => { const [a, b] = k.split(' || '); out.unshift({a, b, why: 'Bought together in ' + n + ' order(s)'}); });
+  return out.slice(0, 20);
+}
+function reviewSummary() {
+  const R = DB.reviews; if (!R.length) return '<div class="card note">No reviews loaded. Add them by hand or import a CSV with columns product, rating, date, source.</div>';
+  const by = {}; R.forEach(r => { const k = r.product || 'Unknown'; (by[k] = by[k] || []).push(+r.rating || 0); });
+  const rows = Object.entries(by).map(([p, a]) => ({p, n: a.length, avg: a.reduce((x, y) => x + y, 0) / a.length})).sort((a, b) => b.n - a.n);
+  return `<div class="grid g3" style="margin-bottom:12px"><div class="card kpi"><small>Reviews</small><b>${R.length}</b></div><div class="card kpi"><small>Average rating</small><b>${fmt(R.reduce((a, r) => a + (+r.rating || 0), 0) / R.length, 2)}</b></div><div class="card kpi"><small>Products with reviews</small><b>${rows.length}</b></div></div>${table([['p', 'Product'], ['n', 'Reviews'], ['avg', 'Average', r => fmt(r.avg, 2) + ' ★']], rows)}`;
+}
+
+V.analytics = () => {
+  const O = DB.orders; const per = STATE.per || 'month';
+  if (!O.length) return `<div class="head"><div><h1>Orders & customers</h1><p>Import your Shopify orders export (Orders → Export → CSV for Excel). Customer emails are turned into anonymous keys and dropped on import; names, phones and addresses are never read.</p></div></div><div class="card"><button class="btn gold" data-act="importOrders">Import Shopify orders CSV</button></div>`;
+  const key = o => per === 'month' ? (o.date || '').slice(0, 7) : weekKey(o.date);
+  const live = O.filter(o => o.cancelled !== 'Yes');
+  const group = {}; O.forEach(o => { const k = key(o); if (!k) return; const g = group[k] = group[k] || {orders: 0, rev: 0, canc: 0, refund: 0, newC: 0, ret: 0}; if (o.cancelled === 'Yes') g.canc++; else { g.orders++; g.rev += +o.total || 0; } g.refund += +o.refund || 0; if (o.returning === 'Yes') g.ret++; else if (o.returning === 'No') g.newC++; });
+  const keys = Object.keys(group).sort();
+  const sold = {}; live.forEach(o => (o.lines || '').split(';').forEach(s => { const m = /(.*)\s+x(\d+)$/.exec(s.trim()); if (m) sold[m[1]] = (sold[m[1]] || 0) + +m[2]; }));
+  const best = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const soldNames = Object.keys(sold).map(s => s.toLowerCase());
+  const slow = DB.products.filter(p => p.stock > 0 && !soldNames.some(s => s.startsWith(p.name.toLowerCase()))).slice(0, 15);
+  const catRev = {}; live.forEach(o => { const c = o.category || 'Unknown'; catRev[c] = (catRev[c] || 0) + (+o.total || 0); });
+  const rev = live.reduce((a, o) => a + (+o.total || 0), 0); const custs = new Set(O.map(o => o.customerKey).filter(Boolean)); const retC = new Set(O.filter(o => o.returning === 'Yes').map(o => o.customerKey));
+  return `<div class="head"><div><h1>Orders & customers</h1><p>${O.length} orders from ${esc(O.map(o => o.date).sort()[0])} to ${esc(O.map(o => o.date).sort().pop())}. Only the dates, totals, statuses and product names from your export are used.</p></div><div class="tools"><select id="perPick" aria-label="Report period"><option value="month" ${per === 'month' ? 'selected' : ''}>Monthly</option><option value="week" ${per === 'week' ? 'selected' : ''}>Weekly</option></select><button class="btn" data-act="importOrders">Import more orders</button><button class="btn" data-act="exportOrders">Export</button></div></div>
+  <div class="grid g4">${[['Total orders', fmt(live.length)], ['Revenue', rs(rev)], ['Average order value', rs(live.length ? rev / live.length : null)], ['Cancelled', fmt(O.length - live.length)], ['Customers', fmt(custs.size)], ['Returning customers', fmt(retC.size)], ['Refunded', rs(O.reduce((a, o) => a + (+o.refund || 0), 0))], ['Orders not yet fulfilled', fmt(live.filter(o => !/fulfilled/i.test(o.fulfillment) || /unfulfilled/i.test(o.fulfillment)).length)]].map(([l, v]) => `<div class="card kpi"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Revenue by ${per}</h3>${lineChart(keys.map(k => ({l: per === 'month' ? k.slice(2) : k.slice(5), v: group[k].rev})), {label: 'Revenue'})}</div><div class="card"><h3>Orders by ${per}</h3>${lineChart(keys.map(k => ({l: per === 'month' ? k.slice(2) : k.slice(5), v: group[k].orders})), {label: 'Orders'})}</div>
+  <div class="card"><h3>Best sellers (units)</h3>${bars(best)}</div><div class="card"><h3>Category revenue</h3>${bars(Object.entries(catRev).sort((a, b) => b[1] - a[1]), rs)}</div>
+  <div class="card"><h3>New vs returning orders</h3>${table([['k', per === 'month' ? 'Month' : 'Week'], ['n', 'New'], ['r', 'Returning'], ['c', 'Cancelled'], ['f', 'Refunds']], keys.map(k => ({k, n: group[k].newC, r: group[k].ret, c: group[k].canc, f: rs(group[k].refund)})))}</div><div class="card"><h3>Slow movers (in stock, no sales in this data)</h3>${table([['name', 'Product'], ['stock', 'Stock'], ['category', 'Category']], slow, {empty: 'Every stocked product sold at least once.'})}</div></div>`;
+};
+function weekKey(d) { if (!d) return ''; const dt = new Date(d + 'T00:00:00'); const day = (dt.getDay() + 6) % 7; dt.setDate(dt.getDate() - day); return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+
+V.data = () => {
+  const m = Backend.mode();
+  return `<div class="head"><div><h1>Data & sync</h1><p>Your data can live in three places: this browser, backup files and your Google Sheet. Keep at least one backup file or the Google Sheet.</p></div></div>
+  <div class="grid g3"><div class="card"><h3>Where data is now</h3><p>${m === 'sheets' ? '<span class="ok">Live: every change is written to your Google Sheet.</span>' : m === 'bridge' ? 'Google Sheets bridge configured. ' + (META.bridgeOn ? 'Auto-write is on.' : 'Auto-write is off; use Sync.') : 'Saved in this browser only (if the browser allows it). Download a backup to keep it safe.'}</p><p class="note">Last backup: ${esc(META.lastBackup || 'never')}<br>Last Google Sheets sync: ${esc(META.lastSync || 'never')}${META.syncError ? '<br><span class="bad">Last error: ' + esc(META.syncError) + '</span>' : ''}</p></div>
+  <div class="card"><h3>Import a file</h3><label for="impT">Table</label><select id="impT"><option value="auto">Detect automatically</option>${TABLES.map(t => `<option value="${t}">${SCHEMA[t].label}</option>`).join('')}</select><label for="impM">If an ID already exists</label><select id="impM"><option value="merge">Update the existing record</option><option value="skip">Keep the existing record</option><option value="new">Add as a new record</option></select><button class="btn gold" style="margin-top:10px" data-act="importAny">Choose CSV file</button><p class="note small">Detected automatically: Shopify products export, Shopify orders export, Search Console Queries.csv / Pages.csv, your Amazon template (saved as CSV) and any file exported from this dashboard.</p></div>
+  <div class="card"><h3>Export</h3><label for="expT">Table</label><select id="expT">${TABLES.map(t => `<option value="${t}">${SCHEMA[t].label} (${DB[t].length})</option>`).join('')}</select><div class="tools" style="margin-top:10px"><button class="btn gold" data-act="exportOne">Export CSV</button><button class="btn" data-act="exportXlsx">Export all as Excel</button></div></div></div>
+  ${ENV === 'sheets' ? '' : `<div class="card" style="margin-top:14px"><h3>Google Sheets bridge (optional, for the downloaded dashboard file)</h3><p class="note">The simplest live setup is opening the dashboard from your Apps Script web app link (see Setup). This bridge is only for the downloaded HTML file. Claude's own preview blocks outside connections, so it can't work here.</p><div class="form"><div><label for="wUrl">Web app URL</label><input type="url" id="wUrl" value="${esc(META.webAppUrl || '')}" placeholder="Paste the web app URL ending in /exec"></div><div><label for="wKey">Bridge key (from Script Properties)</label><input type="password" id="wKey" value="${esc(META.apiKey || '')}" autocomplete="off"></div></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wAuto" ${META.bridgeOn ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--gold)"> Write every change to the sheet automatically</label><div class="tools" style="margin-top:10px"><button class="btn gold" data-act="saveBridge">Save and test connection</button><button class="btn danger" data-act="clearBridge">Remove</button><span id="bridgeMsg" class="note"></span></div><p class="note small">The key is kept only in this browser. Never paste it into a chat.</p></div>`}
+  <div class="card" style="margin-top:14px"><h3>Records</h3>${table([['t', 'Table'], ['s', 'Google Sheet tab'], ['n', 'Records']], TABLES.map(t => ({t: SCHEMA[t].label, s: SCHEMA[t].sheet, n: DB[t].length})))}<div class="tools" style="margin-top:10px">${!META.seeded ? '<button class="btn" data-act="seed">Load the 15 Dec audit snapshot</button>' : ''}<button class="btn danger" data-act="wipe">Clear all data in this browser</button></div></div>
+  <h2 style="margin:24px 0 10px">Automation log</h2>${table([['time', 'Time'], ['action', 'Action'], ['detail', 'Detail'], ['result', 'Result', r => statusPill(r.result)], ['by', 'By']], DB.logs.slice(0, 100))}`;
+};
+
+V.tools = () => `<div class="head"><div><h1>Free tools</h1><p>Checked on 15 Dec 2026. Free plans change; recheck before you depend on one.</p></div></div>${table([['n', 'Tool', r => `<b>${esc(r[0])}</b><div class="small note">${esc(r[1])}</div>`], ['f', 'Free?', r => esc(r[2])], ['l', 'Limits', r => esc(r[3])], ['c', 'Card needed', r => esc(r[4])], ['h', 'Hosting', r => esc(r[5])], ['k', 'API key', r => esc(r[6])], ['s', 'Non-technical friendly', r => esc(r[7])]], FREE_TOOLS)}<p class="note" style="margin-top:12px">Not recommended for this setup: n8n Cloud and paid tiers of any tool, Amazon SP-API (free, but needs developer registration and approval), unofficial Instagram auto-posting tools.</p>`;
+const FREE_TOOLS = [
+ ['Claude artifacts', 'Hosts this dashboard', 'Yes', 'Data kept per browser; no outside connections from the preview', 'No', 'Hosted by Claude', 'No', 'Yes'],
+ ['Google Sheets', 'Central database', 'Yes', '10 million cells per spreadsheet', 'No', 'Google', 'No', 'Yes'],
+ ['Google Apps Script', 'Bridge, live dashboard, weekly jobs', 'Yes', 'Gmail accounts: 6 min per run, 90 min/day of timed jobs, 20,000 URL fetches/day, 100 email recipients/day', 'No', 'Google', 'No (uses your Google login)', 'Yes, with the steps on Setup'],
+ ['Google Search Console', 'Search clicks, impressions, positions', 'Yes', 'API: large free quota; data is 2-3 days behind', 'No', 'Google', 'No (OAuth through Apps Script)', 'Yes'],
+ ['Google Analytics 4', 'Sessions and checkout funnel', 'Yes', 'Data API free quota per property per day', 'No', 'Google', 'No (Apps Script service)', 'Yes'],
+ ['GitHub', 'Store the code and backups', 'Yes', 'Free private repositories', 'No', 'GitHub', 'No', 'Moderate'],
+ ['GitHub Actions', 'Scheduled scripts', 'Yes', 'Public repos free; private repos have a monthly free allowance', 'No', 'GitHub', 'Token if calling other services', 'No, needs coding'],
+ ['n8n Community Edition', 'Visual automation', 'Software free', 'Unlimited, but you must run your own server (not free) ; n8n Cloud is paid', 'No for self-host', 'Your own server', 'Per connected service', 'No'],
+ ['Activepieces', 'Visual automation', 'Free cloud plan', '1,000 credits a month on the free cloud plan', 'No', 'Activepieces cloud', 'Per connected service', 'Yes'],
+ ['Microsoft Clarity', 'Heatmaps and session recordings', 'Yes', 'No traffic cap advertised', 'No', 'Microsoft', 'No', 'Yes (already connected)'],
+ ['Bing Webmaster Tools', 'Bing search data', 'Yes', '—', 'No', 'Microsoft', 'No', 'Yes (already connected)'],
+ ['Google Business Profile', 'Local search, reviews', 'Yes', '—', 'No', 'Google', 'No', 'Yes'],
+ ['Google Merchant Center', 'Free product listings on Google Shopping', 'Yes (free listings)', 'Ads are paid; free listings are not', 'No', 'Google', 'No (Shopify Google channel)', 'Yes'],
+ ['Shopify Search & Discovery app', 'Collection filters, related products', 'Yes', '—', 'No', 'Shopify', 'No', 'Yes'],
+ ['Meta Business Suite', 'Schedule Instagram posts and reels', 'Yes', '—', 'No', 'Meta', 'No', 'Yes'],
+ ['PageSpeed Insights / Rich Results Test', 'Speed and structured data checks', 'Yes', '—', 'No', 'Google', 'No', 'Yes'],
+ ['Looker Studio', 'Shareable charts from Sheets/GA4/GSC', 'Yes', '—', 'No', 'Google', 'No', 'Yes'],
+ ['GIMP', 'Photo editing, white backgrounds', 'Yes (open source)', 'None', 'No', 'Your computer', 'No', 'Moderate'],
+ ['Canva free plan', 'Instagram posts and banners', 'Yes', 'Some features (such as background remover) are paid', 'No', 'Canva', 'No', 'Yes']
+];
+
+V.setup = () => `<div class="head"><div><h1>Setup & status</h1><p>About 15 minutes, once. After this your dashboard opens from a private Google link and saves straight into your Google Sheet, for free.</p></div></div>
+ <div class="card" style="margin-bottom:14px"><svg viewBox="0 0 900 170" role="img" aria-label="How the parts connect" style="width:100%;height:auto"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b08d57"/></marker></defs>${[[20, 'Shopify / GSC / GA4 / Amazon', 'exports or API'], [250, 'Google Apps Script', 'free bridge, weekly jobs'], [480, 'GLAMNAARI AUTOMATION DATABASE', 'Google Sheet, 13 tabs'], [710, 'This dashboard', 'opened from your web app link']].map(([x, t, s]) => `<rect x="${x}" y="45" width="190" height="80" rx="14" fill="none" stroke="#b08d57" stroke-width="1.5"/><text x="${x + 95}" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${t}</text><text x="${x + 95}" y="102" text-anchor="middle" font-size="11.5" fill="#8a7b6d">${s}</text>`).join('')}<path d="M212 85H246M442 85H476M672 85H706" stroke="#b08d57" stroke-width="2" marker-end="url(#ar)"/><path d="M805 130 C805 160 575 160 575 130" stroke="#b08d57" stroke-dasharray="4 4" fill="none" marker-end="url(#ar)"/><text x="690" y="166" text-anchor="middle" font-size="11" fill="#8a7b6d">every edit is saved to the sheet</text></svg></div>
+ <div class="grid g2"><div class="card"><h3>Steps</h3><ol style="padding-left:20px;line-height:1.7">
+ <li>Open the Google Sheet <b>GLAMNAARI AUTOMATION DATABASE</b> (I created it in your Drive; or make a blank sheet with that name).</li>
+ <li>In the sheet: <b>Extensions → Apps Script</b>.</li>
+ <li>Delete what's in <b>Code.gs</b> and paste the Code.gs I sent (or use the button below).</li>
+ <li>Click <b>+ next to Files → HTML</b>, name it <b>Index</b> (exactly), and paste the whole Index.html file I sent.</li>
+ <li>Click the gear (<b>Project Settings</b>), tick <b>Show "appsscript.json"</b>, open it and replace it with the appsscript.json text below.</li>
+ <li>Back in the editor, choose the function <b>setupDatabase</b> and press <b>Run</b>. Google asks for permission: pick your account, <b>Advanced → Go to project (unsafe)</b> (it's your own script), then <b>Allow</b>. The 13 tabs appear in the sheet.</li>
+ <li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Only myself</b>. Deploy and copy the <b>Web app URL</b>.</li>
+ <li>Open that URL and bookmark it. That is your live dashboard. Press <b>Load the audit snapshot</b> on Data & sync once to fill the sheet.</li>
+ <li>Optional: in the sheet's new <b>Glamnaari</b> menu choose <b>Install weekly jobs</b> (Search Console pull, link checks, Monday email report).</li></ol>
+ <p class="note">Never paste passwords, OTPs or keys into chat. Google's permission screen is the only place you approve access.</p>
+ <div class="tools"><button class="btn gold" data-act="copyGs">Copy Code.gs</button><button class="btn" data-act="copyManifest">Copy appsscript.json</button><button class="btn" data-act="saveGs">Download Code.gs</button></div></div>
+ <div class="card"><h3>Feature status</h3>${table([['f', 'Feature'], ['s', 'Status', r => pill(r.s, r.s === 'Fully working' ? 'ok' : r.s === 'Working after your setup' ? 'info' : r.s === 'Manual import/export' ? 'warn' : 'bad')]], STATUS_ROWS.map(([f, s]) => ({f, s})))}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Other data sources</h3>${table([['p', 'Platform'], ['m', 'Free method used'], ['a', 'Access needed'], ['l', 'Limits']], [
+  {p: 'Shopify', m: 'Products and Orders CSV exports from Shopify admin, imported here', a: 'Your Shopify admin login (you export the file yourself)', l: 'Manual; a custom app with Admin API is possible later but needs an access token stored only in Apps Script'},
+  {p: 'Google Search Console', m: 'Weekly API pull by Apps Script into SEO Keywords and SEO Performance', a: 'Allow on Google\'s permission screen; your account must own sc-domain:glamnaari.com', l: 'Data 2-3 days behind; if Google says the API isn\'t enabled for the script\'s project, use the CSV export'},
+  {p: 'Google Analytics 4', m: 'Apps Script Analytics Data service: sessions, add-to-cart, checkout, purchases, revenue into Revenue', a: 'Allow on the permission screen', l: 'Ecommerce numbers appear only if your Shopify Google channel sends ecommerce events'},
+  {p: 'Google Sheets', m: 'Apps Script reads and writes directly', a: 'Your Google account', l: '10 million cells per spreadsheet'},
+  {p: 'Amazon Seller Central', m: 'Category template file: export from here, paste into your Amazon sheet, upload in Seller Central', a: 'Your Seller Central login', l: 'SP-API not used (needs developer approval)'}
+ ])}</div>`;
+const STATUS_ROWS = [['Products table, add/edit, search, filters', 'Fully working'], ['SEO generator and rule checks', 'Fully working'], ['Amazon drafts, required-field checks, Excel export', 'Fully working'], ['Instagram calendar, hooks, captions, briefs', 'Fully working'], ['Keyword opportunity finder', 'Fully working'], ['Backup, restore, CSV export and import, duplicate checks', 'Fully working'], ['Workflow visualizer and task board', 'Fully working'], ['Saving every change to Google Sheets', 'Working after your setup'], ['Weekly Search Console pull', 'Working after your setup'], ['GA4 funnel pull', 'Working after your setup'], ['Live backlink verification and URL status checks', 'Working after your setup'], ['Monday email report', 'Working after your setup'], ['Shopify products and orders', 'Manual import/export'], ['Amazon upload to Seller Central', 'Manual import/export'], ['Instagram publishing (Meta Business Suite)', 'Manual import/export'], ['Direct connections from the Claude preview to Google, Shopify or Amazon', 'Not supported on the Free plan'], ['Shared storage inside Claude artifacts', 'Not supported on the Free plan']];
+
+/* ================= ROUTER + EVENTS ================= */
+const STATE = {};
+function route() { return (location.hash || '#home').slice(1).split('?')[0] || 'home'; }
+function render() {
+  const r = route(); const fn = V[r] || V.home;
+  $('#nav').innerHTML = navHTML(r);
+  try { $('#view').innerHTML = fn(); } catch (e) { $('#view').innerHTML = `<div class="card bad">This page hit an error: ${esc(e.message)}</div>`; console.error(e); }
+  updateMode();
+}
+function updateMode() {
+  const m = Backend.mode(); const dot = $('#modeDot'); const t = $('#modeText');
+  dot.className = 'dot ' + (META.syncError ? 'bad' : m === 'sheets' || (m === 'bridge' && META.lastSync) ? 'live' : '');
+  t.textContent = m === 'sheets' ? (META.syncError ? 'Live: last save failed' : 'Live: Google Sheets') : m === 'bridge' ? 'Bridge to Google Sheets' + (META.lastSync ? ' · synced ' + META.lastSync : '') : 'This browser only' + (META.lastBackup ? ' · backup ' + META.lastBackup : ' · no backup yet');
+}
+window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); render(); window.scrollTo(0, 0); });
+$('#menuBtn').onclick = () => $('#side').classList.toggle('open');
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { STATE.q = e.target.value; clearTimeout(STATE._t); STATE._t = setTimeout(() => { const pos = e.target.selectionStart; render(); const q = $('#q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }, 250); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'catF') { STATE.cat = t.value; render(); }
+  if (t.id === 'pickP') { STATE.pick = t.value; STATE.gen = null; render(); }
+  if (t.id === 'monthPick') { STATE.month = t.value; render(); }
+  if (t.id === 'amzCat') { STATE.amzCat = t.value; render(); }
+  if (t.id === 'amzAll') $$('.amzPick').forEach(c => c.checked = t.checked);
+  if (t.id === 'imgProd') { STATE.imgProd = t.value; render(); }
+  if (t.id === 'imgFmt') { STATE.imgFmt = t.value; render(); }
+  if (t.id === 'perPick') { STATE.per = t.value; render(); }
+  if (t.dataset.check) { META.checks = META.checks || {}; const a = META.checks[t.dataset.check] = META.checks[t.dataset.check] || []; a[+t.dataset.i] = t.checked; saveLocal(); if (ENV === 'sheets') Backend.call('setMeta', {meta: META}).catch(() => {}); render(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'factForm') {
+    e.preventDefault(); const p = DB.products.find(x => x.id === STATE.pick || x.id === $('#pickP').value); if (!p) return;
+    const o = Object.fromEntries(new FormData(e.target)); Object.assign(p, cleanRow('products', Object.assign({}, p, o))); p.updated = today();
+    STATE.pick = p.id; STATE.gen = Object.assign({id: p.id}, seoGenerate(p)); log('Generate SEO draft', p.name); commit('products', [p]); render();
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, a[data-pick]'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { STATE[d.tab] = d.v; render(); return; }
+  if (d.pick) { STATE.pick = d.pick; STATE.gen = null; return; }
+  if (d.pick2) { STATE.pick = d.pick2; STATE.gen = null; render(); window.scrollTo(0, 0); return; }
+  if (d.edit) { openEditor(d.edit, d.id); return; }
+  if (d.move) { const t = DB.tasks.find(x => x.id === d.move); const i = Math.max(0, Math.min(STATUSES.length - 1, STATUSES.indexOf(t.status || 'Not Started') + +d.dir)); t.status = STATUSES[i]; log('Move task', t.title + ' → ' + t.status); commit('tasks', [t]); render(); return; }
+  if (d.approve) { const p = DB.products.find(x => x.id === d.approve); const bad = seoCheck(p).filter(i => i[0] === 'bad'); if (bad.length) { toast('Fix first: ' + bad.map(i => i[1]).join(', '), 5000); return; } p.contentStatus = 'Approved'; log('Approve SEO', p.name); commit('products', [p]); render(); return; }
+  if (d.approveamz) { const r = DB.amazon.find(x => x.id === d.approveamz); amazonValidate(r); if (r.issues) { toast('Not ready: ' + r.issues.split(' | ')[0], 5000); return; } r.status = 'Approved'; log('Approve Amazon listing', r.id); commit('amazon', [r]); render(); return; }
+  if (d.imgcycle) { const p = DB.products.find(x => x.id === d.imgcycle); const cur = p[d.k] || 'Not Started'; p[d.k] = IMG_STATES[(IMG_STATES.indexOf(cur) + 1) % IMG_STATES.length]; commit('products', [p]); render(); return; }
+  if (d.handcheck) { const r = DB.backlinks.find(x => x.id === d.handcheck); r.status = 'Live (verified)'; r.verifiedOn = today(); r.notes = ((r.notes || '') + ' Checked by hand ' + today()).trim(); log('Backlink checked by hand', r.domain); commit('backlinks', [r]); render(); return; }
+  if (d.brief) { const r = DB.social.find(x => x.id === d.brief); const txt = creativeBrief(r); modal(`<h3>Creative brief</h3><pre class="out">${esc(txt)}</pre><button class="btn gold" id="cpb">Copy</button>`); $('#cpb').onclick = () => copyText(txt); return; }
+  if (d.nextstatus) { const r = DB.social.find(x => x.id === d.nextstatus); const s = STATUS_BY_TABLE.social; r.status = s[Math.min(s.length - 1, s.indexOf(r.status) + 1)]; commit('social', [r]); render(); return; }
+  if (d.copymsg) { const card = b.closest('.card'); copyText(card.querySelector('p').textContent); return; }
+  if (d.delfest) { META.festivals = (META.festivals || []).filter(f => f.date + f.name !== d.delfest); saveLocal(); if (ENV === 'sheets') Backend.call('setMeta', {meta: META}).catch(() => {}); render(); return; }
+  if (d.act && ACTIONS[d.act]) { ACTIONS[d.act](b); return; }
+  if (b.id === 'copyPrompt') { const p = DB.products.find(x => x.id === $('#pickP').value); copyText(claudePrompt(Object.assign({}, p, Object.fromEntries(new FormData($('#factForm')))))); return; }
+  if (b.id === 'recheck' || b.id === 'saveGen') {
+    const p = DB.products.find(x => x.id === STATE.pick || x.id === $('#pickP').value); const g = {seoTitle: $('#g_seoTitle').value, metaTitle: $('#g_metaTitle').value, metaDesc: $('#g_metaDesc').value, description: $('#g_description').value, altText: $('#g_altText').value};
+    if (b.id === 'recheck') { STATE.gen = Object.assign(STATE.gen, g); $('#genChecks').innerHTML = checksHTML(Object.assign({}, p, g)); return; }
+    Object.assign(p, g, {contentStatus: 'Needs Review', updated: today()}); STATE.gen = null; log('SEO draft saved for review', p.name, 'Needs Review'); commit('products', [p]); render(); toast('Saved to the review queue'); return;
+  }
+});
+
+const ACTIONS = {
+  addTask: () => openEditor('tasks', null, ['title', 'module', 'status', 'priority', 'due', 'owner', 'notes']),
+  addProduct: () => openEditor('products', null),
+  addLink: () => openEditor('links', null),
+  addCampaign: () => openEditor('campaigns', null),
+  addKeyword: () => openEditor('keywords', null, ['keyword', 'group', 'tracked', 'url']),
+  addIssue: () => openEditor('seoPages', null, ['id', 'url', 'pageType', 'issue']),
+  addBacklink: () => openEditor('backlinks', null, ['domain', 'url', 'category', 'relevance', 'contact', 'linkType', 'requirements', 'status', 'submittedUrl', 'liveUrl', 'followUp', 'notes']),
+  addPost: () => openEditor('social', null, ['date', 'format', 'category', 'title', 'hook', 'caption', 'hashtags', 'cta', 'product', 'status', 'notes']),
+  addFunnel: () => openEditor('funnel', null, ['id', 'periodType', 'visitors', 'addToCart', 'checkout', 'purchases', 'revenue', 'source', 'notes'], 'Add a period (for example 2026-12 or 2026-W50)'),
+  addReview: () => openEditor('reviews', null),
+  importProducts: () => pickFile('.csv', (t, n) => runImport(t, n, 'auto', 'merge')),
+  importGsc: () => pickFile('.csv', (t, n) => runImport(t, n, 'auto', 'merge')),
+  importOrders: () => pickFile('.csv', (t, n) => runImport(t, n, 'auto', 'merge')),
+  importAmazon: () => pickFile('.csv', (t, n) => runImport(t, n, 'auto', 'merge')),
+  importBacklinks: () => pickFile('.csv', (t, n) => runImport(t, n, 'backlinks', 'skip')),
+  importSocial: () => pickFile('.csv', (t, n) => runImport(t, n, 'social', 'merge')),
+  importReviews: () => pickFile('.csv', (t, n) => runImport(t, n, 'reviews', 'merge')),
+  importAny: () => { const t = $('#impT').value, m = $('#impM').value; pickFile('.csv', (txt, n) => runImport(txt, n, t, m)); },
+  exportProducts: () => saveFile('glamnaari-products-' + today() + '.csv', tableToCSV('products')),
+  exportKeywords: () => saveFile('glamnaari-keywords-' + today() + '.csv', tableToCSV('keywords')),
+  exportBacklinks: () => saveFile('glamnaari-backlinks-' + today() + '.csv', tableToCSV('backlinks')),
+  exportSocial: () => saveFile('glamnaari-instagram-' + today() + '.csv', tableToCSV('social')),
+  exportFunnel: () => saveFile('glamnaari-revenue-' + today() + '.csv', tableToCSV('funnel')),
+  exportOrders: () => saveFile('glamnaari-orders-' + today() + '.csv', tableToCSV('orders')),
+  exportOne: () => { const t = $('#expT').value; saveFile('glamnaari-' + t + '-' + today() + '.csv', tableToCSV(t)); log('Export', SCHEMA[t].label); },
+  exportXlsx: () => { if (!window.XLSX) { toast('Excel library did not load; use CSV export'); return; } const wb = XLSX.utils.book_new(); TABLES.forEach(t => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([SCHEMA[t].fields.map(f => f[1]), ...DB[t].map(r => SCHEMA[t].fields.map(f => r[f[0]] ?? ''))]), SCHEMA[t].sheet.slice(0, 31))); const out = XLSX.write(wb, {type: 'array', bookType: 'xlsx'}); saveFile('glamnaari-all-data-' + today() + '.xlsx', new Blob([out], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); log('Export Excel', 'All tables'); },
+  exportShopifySeo: () => { const list = DB.products.filter(p => ['Approved', 'Completed'].includes(p.contentStatus) && p.handle); if (!list.length) { toast('No approved products with a Shopify handle yet'); return; } saveFile('shopify-seo-review-' + today() + '.csv', toCSV([['Handle', 'Title', 'Body (HTML)', 'SEO Title', 'SEO Description', 'Image Alt Text'], ...list.map(p => [p.handle, p.seoTitle || p.name, p.description ? '<p>' + esc(p.description).replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>' : '', p.metaTitle, p.metaDesc, p.altText])])); log('Export Shopify SEO file', list.length + ' products', 'Needs Review'); },
+  exportAmazon: () => { const list = DB.amazon; if (!list.length) { toast('No Amazon listings yet'); return; } const rows = amazonExportRows(list); if (window.XLSX) { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Template'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['SKU', 'Status', 'Issues'], ...list.map(r => [r.id, r.status, r.issues])]), 'Glamnaari review'); saveFile('amazon-listings-review-' + today() + '.xlsx', new Blob([XLSX.write(wb, {type: 'array', bookType: 'xlsx'})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); } else saveFile('amazon-listings-review-' + today() + '.csv', toCSV(rows)); log('Export Amazon file', list.length + ' rows', 'Needs Review'); },
+  exportAmazonCsv: () => saveFile('amazon-listings-review-' + today() + '.csv', toCSV(amazonExportRows(DB.amazon))),
+  revalidate: () => { DB.amazon.forEach(amazonValidate); commit('amazon', DB.amazon); render(); toast('Checked ' + DB.amazon.length + ' listings'); },
+  amzGenSel: () => { const ids = $$('.amzPick:checked').map(c => c.value); if (!ids.length) { toast('Tick at least one product'); return; } const rows = ids.map(id => { const p = DB.products.find(x => x.id === id); const cur = DB.amazon.find(a => a.productId === id || a.id === id) || {}; return amazonGenerate(p, cur); }); upsert('amazon', rows); rows.forEach(r => { const x = DB.amazon.find(a => a.id === r.id); Object.assign(x, r); }); log('Draft Amazon listings', rows.length + ' products'); commit('amazon', rows); STATE.amzTab = 'listings'; render(); },
+  bulkDraft: () => { const list = DB.products.filter(p => seoCheck(p).some(i => i[0] === 'bad') && p.contentStatus !== 'Approved'); list.forEach(p => { const g = seoGenerate(p); p.seoTitle = p.seoTitle || g.seoTitle; if (!p.metaTitle) p.metaTitle = g.metaTitle; if (!p.metaDesc || /premium earrings for women online for every occasion|gold[\s-]*plated/i.test(p.metaDesc)) p.metaDesc = g.metaDesc; if (!p.altText) p.altText = g.altText; p.metaDesc = p.metaDesc.replace(/gold[\s-]*plated/gi, 'gold-tone'); p.contentStatus = 'Needs Review'; }); log('Bulk SEO drafts', list.length + ' products', 'Needs Review'); commit('products', list); render(); toast(list.length + ' drafts added to the review queue'); },
+  checkLinks: () => { if (ENV !== 'sheets') { modal('<h3>Live dashboard only</h3><p>Checking a URL needs a server. Open your Apps Script web app link (Setup) and press this button there; Google checks each URL for free.</p>'); return; } toast('Checking URLs…'); Backend.call('checkUrls', {}).then(r => { upsert('links', r.rows); log('Check URLs', r.rows.length + ' URLs'); saveLocal(); render(); toast('Checked ' + r.rows.length + ' URLs'); }).catch(e => { log('Check URLs', e.message, 'Failed'); toast('Failed: ' + e.message); }); },
+  verifyAll: () => { if (ENV !== 'sheets') { modal('<h3>Live dashboard only</h3><p>Verifying a backlink means downloading the page and finding a link to glamnaari.com. That needs your Apps Script web app. Here you can open the page and press "I checked it" after you have seen the link yourself.</p>'); return; } toast('Verifying…'); Backend.call('verifyBacklinks', {}).then(r => { upsert('backlinks', r.rows); log('Verify backlinks', r.summary); saveLocal(); render(); toast(r.summary); }).catch(e => { log('Verify backlinks', e.message, 'Failed'); toast('Failed: ' + e.message); }); },
+  pullGsc: () => { toast('Asking Search Console…'); Backend.call('importGsc', {}).then(r => { reloadFromServer(); toast(r.summary); }).catch(e => { log('Search Console pull', e.message, 'Failed'); render(); modal('<h3>Search Console pull failed</h3><p>' + esc(e.message) + '</p><p class="note">Use the CSV export from Search Console meanwhile (Performance → Export → Download CSV).</p>'); }); },
+  pullGa4: () => { toast('Asking GA4…'); Backend.call('importGa4', {}).then(r => { reloadFromServer(); toast(r.summary); }).catch(e => { log('GA4 pull', e.message, 'Failed'); render(); modal('<h3>GA4 pull failed</h3><p>' + esc(e.message) + '</p>'); }); },
+  emailReport: () => Backend.call('weeklyReport', {}).then(r => toast(r.summary)).catch(e => toast('Failed: ' + e.message)),
+  copyReport: () => copyText(weeklyReport()),
+  saveReport: () => saveFile('glamnaari-seo-report-' + today() + '.txt', weeklyReport(), 'text/plain'),
+  genIdea: () => { const cat = $('#socCat').value, pid = $('#socProd').value, f = $('#socFmt').value; const p = DB.products.find(x => x.id === pid); STATE.ideaN = (STATE.ideaN || 0) + 1; const i = socialIdea(cat, p, cat + pid + STATE.ideaN); STATE.idea = Object.assign({category: cat, product: p ? p.name : '', format: f}, i); $('#ideaOut').innerHTML = `<label>Hook</label><p><b>${esc(i.hook)}</b></p><label>Caption</label><pre class="out">${esc(i.caption)}</pre><label>Hashtags (starter set)</label><p class="small">${esc(i.hashtags)}</p><div class="form"><div><label for="ideaDate">Date</label><input type="date" id="ideaDate" value="${today()}"></div></div><div class="tools" style="margin-top:10px"><button class="btn gold" data-act="saveIdea">Add to calendar as Drafted</button><button class="btn" data-act="copyIdea">Copy caption</button></div>`; },
+  copyIdea: () => copyText(STATE.idea.caption + '\n\n' + STATE.idea.hashtags),
+  saveIdea: () => { const i = STATE.idea; const r = {id: uid('IG'), date: $('#ideaDate').value, format: i.format, category: i.category, title: i.category + (i.product ? ': ' + i.product : ''), hook: i.hook, caption: i.caption, hashtags: i.hashtags, cta: i.cta, product: i.product, status: 'Drafted'}; upsert('social', [r]); log('Add Instagram draft', r.title, 'Needs Review'); commit('social', [r]); toast('Added to the calendar'); },
+  buildPlan: () => {
+    const mon = $('#planMonth').value, per = +$('#planPer').value; const [y, m] = mon.split('-').map(Number); const days = new Date(y, m, 0).getDate();
+    const pattern = {3: [1, 3, 5], 4: [1, 3, 5, 6], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6]}[per];
+    const prods = DB.products.filter(p => p.invStatus !== 'Out of stock'); const fmts = ['Reel', 'Carousel', 'Reel', 'Post', 'Reel', 'Carousel']; const rows = []; let n = 0;
+    for (let dd = 1; dd <= days; dd++) { const dt = new Date(y, m - 1, dd); if (!pattern.includes(dt.getDay())) continue; const cat = SOCIAL_CATS[n % SOCIAL_CATS.length]; const p = /testimonial|founder/i.test(cat) ? null : prods[(n * 7) % Math.max(1, prods.length)]; const i = socialIdea(cat, p, mon + n); rows.push({id: 'IG-' + mon + '-' + pad(dd), date: mon + '-' + pad(dd), format: fmts[n % fmts.length], category: cat, title: cat + (p ? ': ' + p.name : ''), hook: i.hook, caption: i.caption, hashtags: i.hashtags, cta: i.cta, product: p ? p.name : '', status: 'Planned'}); n++; }
+    const res = upsert('social', rows, 'skip'); log('Build Instagram plan', mon + ': ' + res.added + ' posts added, ' + res.skipped + ' dates already planned'); commit('social', rows.filter(r => DB.social.some(x => x.id === r.id))); STATE.socTab = 'calendar'; STATE.month = mon; render(); toast(res.added + ' posts planned');
+  },
+  addFest: () => { const n = $('#festName').value.trim(), dt = $('#festDate').value; if (!n || !dt) { toast('Enter a festival and a date'); return; } META.festivals = (META.festivals || []).concat({name: n, date: dt}); saveLocal(); if (ENV === 'sheets') Backend.call('setMeta', {meta: META}).catch(() => {}); render(); },
+  fillMsgs: () => { STATE.msgVals = {product: $('#mProd').value, code: $('#mCode').value, link: $('#mLink').value, price: $('#mPrice').value}; $('#msgList').innerHTML = msgCards(); },
+  copyImgPrompt: () => copyText($('#view pre.out').textContent),
+  copyGs: () => copyText(CODE_GS), copyManifest: () => copyText(MANIFEST), saveGs: () => saveFile('Code.gs', CODE_GS, 'text/plain'),
+  seed: () => { seedFromSnapshot(); saveLocal(); if (ENV === 'sheets' || META.bridgeOn) pushAll().then(() => toast('Snapshot saved to Google Sheets')); render(); },
+  wipe: b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again: this clears data in this browser'; return; } TABLES.forEach(t => DB[t] = []); META = {}; saveLocal(); render(); toast('Cleared. Your Google Sheet and backup files were not touched.'); },
+  saveBridge: () => {
+    META.webAppUrl = $('#wUrl').value.trim(); META.apiKey = $('#wKey').value.trim(); META.bridgeOn = $('#wAuto').checked; saveLocal();
+    const msg = $('#bridgeMsg'); msg.textContent = 'Testing…'; msg.className = 'note';
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(META.webAppUrl)) { msg.textContent = 'That doesn\'t look like an Apps Script web app URL (it ends in /exec).'; msg.className = 'bad'; return; }
+    Backend.call('ping', {}).then(r => { META.lastSync = nowStr(); META.syncError = ''; saveLocal(); msg.textContent = 'Connected to "' + r.sheet + '".'; msg.className = 'ok'; log('Bridge test', 'Connected', 'Completed'); updateMode(); })
+      .catch(e => { META.syncError = e.message; saveLocal(); msg.textContent = 'Not connected: ' + (ENV === 'artifact' ? 'this Claude preview blocks outside connections. Use the downloaded file or your web app link.' : e.message); msg.className = 'bad'; log('Bridge test', e.message, 'Failed'); updateMode(); });
+  },
+  clearBridge: () => { delete META.webAppUrl; delete META.apiKey; META.bridgeOn = false; saveLocal(); render(); }
+};
+function pushAll() { return Promise.all(TABLES.filter(t => DB[t].length).map(t => Backend.call('upsert', {table: t, rows: DB[t]}))).then(() => { META.lastSync = nowStr(); META.syncError = ''; saveLocal(); updateMode(); }).catch(e => { META.syncError = e.message; saveLocal(); updateMode(); throw e; }); }
+function reloadFromServer() { return Backend.call('readAll', {}).then(r => { TABLES.forEach(t => DB[t] = r.tables[t] || []); META = Object.assign({}, META, r.meta || {}); META.lastSync = nowStr(); META.syncError = ''; saveLocal(); render(); }); }
+
+/* ================= TOP BAR BUTTONS ================= */
+$('#bExport').onclick = () => { modal(`<h3>Export data</h3><p class="note">Pick one table as CSV, or every table in one Excel file.</p><label for="mExpT">Table</label><select id="mExpT">${TABLES.map(t => `<option value="${t}">${SCHEMA[t].label} (${DB[t].length})</option>`).join('')}</select><div class="tools" style="margin-top:10px"><button class="btn gold" id="mExp1">Export CSV</button><button class="btn" id="mExpAll">All tables (Excel)</button></div>`); $('#mExp1').onclick = () => { const t = $('#mExpT').value; saveFile('glamnaari-' + t + '-' + today() + '.csv', tableToCSV(t)); log('Export', SCHEMA[t].label); }; $('#mExpAll').onclick = () => ACTIONS.exportXlsx(); };
+$('#bImport').onclick = () => { modal(`<h3>Import data</h3><label for="mImpT">Table</label><select id="mImpT"><option value="auto">Detect automatically</option>${TABLES.map(t => `<option value="${t}">${SCHEMA[t].label}</option>`).join('')}</select><label for="mImpM">If an ID already exists</label><select id="mImpM"><option value="merge">Update the existing record</option><option value="skip">Keep the existing record</option><option value="new">Add as a new record</option></select><button class="btn gold" style="margin-top:12px" id="mImpGo">Choose CSV file</button>`); $('#mImpGo').onclick = () => { const t = $('#mImpT').value, m = $('#mImpM').value; closeModal(); pickFile('.csv', (txt, n) => runImport(txt, n, t, m)); }; };
+$('#bBackup').onclick = () => { META.lastBackup = nowStr(); const data = JSON.stringify({app: 'glamnaari-command-center', version: 1, created: META.lastBackup, counts: Object.fromEntries(TABLES.map(t => [t, DB[t].length])), tables: DB, meta: Object.assign({}, META, {apiKey: undefined})}, null, 1); saveFile('glamnaari-backup-' + today() + '.json', data, 'application/json'); saveLocal(); log('Download backup', Object.values(DB).reduce((a, r) => a + r.length, 0) + ' records'); updateMode(); };
+$('#bRestore').onclick = () => pickFile('.json,application/json', (txt, n) => {
+  let o; try { o = JSON.parse(txt); } catch (e) { toast('That is not a valid backup file'); return; }
+  if (!o || o.app !== 'glamnaari-command-center' || !o.tables) { toast('This file is not a Glamnaari backup'); return; }
+  const counts = TABLES.map(t => `<li>${SCHEMA[t].label}: ${Array.isArray(o.tables[t]) ? o.tables[t].length : 0}</li>`).join('');
+  modal(`<h3>Restore backup from ${esc(o.created || n)}</h3><ul>${counts}</ul><p class="note">Merge keeps your current records and updates matching IDs. Replace swaps everything for the backup.</p><div class="tools"><button class="btn gold" id="rsMerge">Merge</button><button class="btn danger" id="rsRep">Replace everything</button></div>`);
+  const go = rep => { let bad = 0; TABLES.forEach(t => { const rows = Array.isArray(o.tables[t]) ? o.tables[t] : []; if (rep) DB[t] = []; const r = upsert(t, rows, 'merge'); bad += r.invalid; }); if (o.meta) { const keep = {webAppUrl: META.webAppUrl, apiKey: META.apiKey, bridgeOn: META.bridgeOn}; META = Object.assign({}, rep ? {} : META, o.meta, keep); } saveLocal(); log('Restore backup', (rep ? 'Replace' : 'Merge') + ' from ' + (o.created || n) + (bad ? ', ' + bad + ' invalid rows skipped' : '')); if (Backend.mode() === 'sheets' || META.bridgeOn) pushAll().catch(e => toast('Restored here; Sheets update failed: ' + e.message)); closeModal(); render(); toast('Backup restored'); };
+  $('#rsMerge').onclick = () => go(false); $('#rsRep').onclick = () => go(true);
+});
+$('#bSync').onclick = () => {
+  const m = Backend.mode();
+  if (m === 'local') { modal(`<h3>Sync Google Sheets</h3><p class="warn">Google Sheets connection not configured. Please import or export your data manually.</p><p class="note">To connect, follow the steps on <a href="#setup" data-close>Setup & status</a>.</p>`); return; }
+  modal(`<h3>Sync Google Sheets</h3><p class="note">${m === 'sheets' ? 'You are on the live dashboard. Refresh pulls any edits made directly in the sheet.' : 'Choose a direction.'}</p><div class="tools"><button class="btn gold" id="syPull">Load from Google Sheets</button><button class="btn" id="syPush">Send everything here to Google Sheets</button></div><p id="syMsg" class="note"></p>`);
+  const msg = $('#syMsg');
+  $('#syPull').onclick = () => { msg.textContent = 'Loading…'; reloadFromServer().then(() => { log('Sync: load from Sheets', 'OK'); toast('Loaded from Google Sheets'); closeModal(); }).catch(e => { META.syncError = e.message; saveLocal(); updateMode(); log('Sync: load from Sheets', e.message, 'Failed'); msg.innerHTML = '<span class="bad">Not synced: ' + esc(ENV === 'artifact' ? 'this Claude preview blocks outside connections.' : e.message) + '</span>'; }); };
+  $('#syPush').onclick = () => { msg.textContent = 'Sending…'; pushAll().then(() => { log('Sync: send to Sheets', 'All tables'); msg.innerHTML = '<span class="ok">Saved to Google Sheets at ' + esc(META.lastSync) + '.</span>'; }).catch(e => { log('Sync: send to Sheets', e.message, 'Failed'); msg.innerHTML = '<span class="bad">Not synced: ' + esc(ENV === 'artifact' ? 'this Claude preview blocks outside connections.' : e.message) + '</span>'; }); };
+};
+
+/* ================= BOOT ================= */
+function boot() {
+  if (ENV === 'sheets') {
+    loadLocal();
+    $('#view').innerHTML = '<p>Loading from your Google Sheet…</p>';
+    Backend.call('readAll', {}).then(r => {
+      TABLES.forEach(t => DB[t] = r.tables[t] || []); META = Object.assign({}, r.meta || {}); META.lastSync = nowStr(); META.syncError = ''; saveLocal(); render();
+    }).catch(e => { META.syncError = e.message; render(); modal('<h3>Could not read the Google Sheet</h3><p>' + esc(e.message) + '</p><p class="note">Run setupDatabase once in the Apps Script editor, then reload.</p>'); });
+    return;
+  }
+  const had = loadLocal();
+  if (!had) { seedFromSnapshot(); saveLocal(); }
+  render();
+}
+boot();
+}
+
+</script>
+</body>
+</html>
